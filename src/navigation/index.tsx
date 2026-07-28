@@ -12,6 +12,10 @@ import { useAuth } from '../hooks/useAuth';
 import { HomeScreen } from '../screens/HomeScreen';
 import { ProductsScreen } from '../screens/ProductsScreen';
 import { CartScreen } from '../screens/CartScreen';
+import { CheckoutScreen } from '../screens/CheckoutScreen';
+import { OrderSuccessScreen } from '../screens/OrderSuccessScreen';
+import { MyOrdersScreen } from '../screens/MyOrdersScreen';
+import { MyDownloadsScreen } from '../screens/MyDownloadsScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
 import { LoginScreen } from '../screens/LoginScreen';
 import { RegisterScreen } from '../screens/RegisterScreen';
@@ -23,6 +27,7 @@ import {
   HomeStackParamList,
   ProductsStackParamList,
   CartStackParamList,
+  OrdersStackParamList,
   ProfileStackParamList,
 } from '../types/navigation';
 
@@ -34,6 +39,7 @@ const AppTabs = createBottomTabNavigator<AppTabParamList>();
 const HomeStack = createNativeStackNavigator<HomeStackParamList>();
 const ProductsStack = createNativeStackNavigator<ProductsStackParamList>();
 const CartStack = createNativeStackNavigator<CartStackParamList>();
+const OrdersStack = createNativeStackNavigator<OrdersStackParamList>();
 const ProfileStack = createNativeStackNavigator<ProfileStackParamList>();
 
 // ─── Opções de header compartilhadas ──────────────────────────────────────────
@@ -74,7 +80,34 @@ const CartNavigator = () => (
     screenOptions={{ ...sharedHeaderOptions, headerTitle: 'Carrinho' }}
   >
     <CartStack.Screen name="Cart" component={CartScreen} />
+    <CartStack.Screen
+      name="Checkout"
+      component={CheckoutScreen}
+      options={{ ...sharedHeaderOptions, headerTitle: 'Checkout' }}
+    />
+    <CartStack.Screen
+      name="OrderSuccess"
+      component={OrderSuccessScreen}
+      options={{ ...sharedHeaderOptions, headerTitle: 'Pedido concluído' }}
+    />
   </CartStack.Navigator>
+);
+
+const OrdersNavigator = () => (
+  <OrdersStack.Navigator
+    screenOptions={{ ...sharedHeaderOptions, headerTitle: 'Meus pedidos' }}
+  >
+    <OrdersStack.Screen
+      name="MyOrders"
+      component={MyOrdersScreen}
+      options={{ ...sharedHeaderOptions, headerTitle: 'Meus Pedidos' }}
+    />
+    <OrdersStack.Screen
+      name="MyDownloads"
+      component={MyDownloadsScreen}
+      options={{ ...sharedHeaderOptions, headerTitle: 'Meus Downloads' }}
+    />
+  </OrdersStack.Navigator>
 );
 
 const ProfileNavigator = () => (
@@ -114,6 +147,11 @@ const AppNavigator = () => (
       name="CartTab"
       component={CartNavigator}
       options={{ tabBarLabel: 'Carrinho' }}
+    />
+    <AppTabs.Screen
+      name="OrdersTab"
+      component={OrdersNavigator}
+      options={{ tabBarLabel: 'Pedidos' }}
     />
     <AppTabs.Screen
       name="ProfileTab"

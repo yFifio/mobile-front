@@ -1,4 +1,8 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import { AppTabParamList } from '../types/navigation';
+import { useAuth } from '../hooks/useAuth';
 
 const COLORS = {
   background: '#f8f9fa',
@@ -13,6 +17,20 @@ const COLORS = {
 };
 
 export const ProfileScreen = () => {
+  const navigation = useNavigation<BottomTabNavigationProp<AppTabParamList>>();
+  const { user, signOut } = useAuth();
+
+  const handleSignOut = async () => {
+    await signOut();
+  };
+
+  const handleAuthAction = () => {
+    if (user) {
+      Alert.alert('Conta conectada', `Logado como ${user.email}`);
+      return;
+    }
+    Alert.alert('Acesso', 'Faça login pela tela inicial de autenticação.');
+  };
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       {/* Header Section */}
@@ -57,7 +75,7 @@ export const ProfileScreen = () => {
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Compras</Text>
         
-        <Pressable style={styles.menuItem}>
+        <Pressable style={styles.menuItem} onPress={() => navigation.navigate('OrdersTab')}>
           <View style={styles.menuIconContainer}>
             <Text style={styles.menuIcon}>🛒</Text>
           </View>
@@ -79,7 +97,7 @@ export const ProfileScreen = () => {
           <Text style={styles.menuArrow}>›</Text>
         </Pressable>
 
-        <Pressable style={styles.menuItem}>
+        <Pressable style={styles.menuItem} onPress={() => navigation.navigate('OrdersTab', { screen: 'MyDownloads' } as never)}>
           <View style={styles.menuIconContainer}>
             <Text style={styles.menuIcon}>📥</Text>
           </View>
@@ -120,11 +138,11 @@ export const ProfileScreen = () => {
 
       {/* Auth Section */}
       <View style={styles.authSection}>
-        <Pressable style={styles.authButton}>
-          <Text style={styles.authButtonText}>Entrar / Cadastrar</Text>
+        <Pressable style={styles.authButton} onPress={handleAuthAction}>
+          <Text style={styles.authButtonText}>{user ? 'Conta Conectada' : 'Entrar / Cadastrar'}</Text>
         </Pressable>
         
-        <Pressable style={styles.logoutButton}>
+        <Pressable style={styles.logoutButton} onPress={handleSignOut}>
           <Text style={styles.logoutText}>Sair</Text>
         </Pressable>
       </View>
