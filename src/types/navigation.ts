@@ -48,6 +48,7 @@ export type AdminStackParamList = {
   AdminProductForm: { productId?: number } | undefined;
   AdminOrders: undefined;
   AdminCoupons: undefined;
+  AdminCouponForm: { couponId?: number } | undefined;
 };
 
 // ─── Root Navigator ───────────────────────────────────────────────────────────

@@ -22,6 +22,9 @@ import { CategoryListScreen } from '../screens/CategoryListScreen';
 import { CategoryFormScreen } from '../screens/CategoryFormScreen';
 import { ProductListScreen } from '../screens/ProductListScreen';
 import { ProductFormScreen } from '../screens/ProductFormScreen';
+import { AdminOrdersScreen } from '../screens/AdminOrdersScreen';
+import { CouponListScreen } from '../screens/CouponListScreen';
+import { CouponFormScreen } from '../screens/CouponFormScreen';
 import { LoginScreen } from '../screens/LoginScreen';
 import { RegisterScreen } from '../screens/RegisterScreen';
 
@@ -153,6 +156,21 @@ const AdminNavigator = () => (
       name="AdminProductForm"
       component={ProductFormScreen}
       options={{ ...sharedHeaderOptions, headerTitle: 'Formulário de Produto' }}
+    />
+    <AdminStack.Screen
+      name="AdminOrders"
+      component={AdminOrdersScreen}
+      options={{ ...sharedHeaderOptions, headerTitle: 'Pedidos' }}
+    />
+    <AdminStack.Screen
+      name="AdminCoupons"
+      component={CouponListScreen}
+      options={{ ...sharedHeaderOptions, headerTitle: 'Cupons' }}
+    />
+    <AdminStack.Screen
+      name="AdminCouponForm"
+      component={CouponFormScreen}
+      options={{ ...sharedHeaderOptions, headerTitle: 'Formulário de Cupom' }}
     />
   </AdminStack.Navigator>
 );

@@ -126,6 +126,20 @@ export const AdminDashboardScreen = ({ navigation }: Props) => {
           >
             <Text style={styles.secondaryBtnText}>Gerenciar Produtos</Text>
           </Pressable>
+
+          <Pressable
+            style={styles.secondaryBtn}
+            onPress={() => navigation.navigate('AdminOrders')}
+          >
+            <Text style={styles.secondaryBtnText}>Gerenciar Pedidos</Text>
+          </Pressable>
+
+          <Pressable
+            style={styles.secondaryBtn}
+            onPress={() => navigation.navigate('AdminCoupons')}
+          >
+            <Text style={styles.secondaryBtnText}>Gerenciar Cupons</Text>
+          </Pressable>
         </View>
       </View>
     </SafeAreaView>
