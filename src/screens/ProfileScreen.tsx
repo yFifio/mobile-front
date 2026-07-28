@@ -31,6 +31,47 @@ export const ProfileScreen = () => {
     }
     Alert.alert('Acesso', 'Faça login pela tela inicial de autenticação.');
   };
+
+  const handlePersonalData = () => {
+    if (!user) {
+      Alert.alert('Acesso', 'Faça login para visualizar seus dados pessoais.');
+      return;
+    }
+
+    Alert.alert(
+      'Dados Pessoais',
+      `Nome: ${user.nome}\nE-mail: ${user.email}\nCPF: ${user.cpf}`
+    );
+  };
+
+  const handleChangePassword = () => {
+    if (!user) {
+      Alert.alert('Acesso', 'Faça login para alterar sua senha.');
+      return;
+    }
+
+    Alert.alert(
+      'Alterar Senha',
+      'A alteração de senha será disponibilizada em uma tela dedicada em breve.'
+    );
+  };
+
+  const handleFavorites = () => {
+    navigation.navigate('ProductsTab');
+    Alert.alert('Favoritos', 'Abra um produto e marque como favorito quando disponível.');
+  };
+
+  const handleNotifications = () => {
+    Alert.alert('Notificações', 'Configurações de notificações serão adicionadas em breve.');
+  };
+
+  const handlePrivacyTerms = () => {
+    Alert.alert(
+      'Termos e Privacidade',
+      'Os termos de uso e política de privacidade serão publicados em breve.'
+    );
+  };
+
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       {/* Header Section */}
@@ -48,7 +89,7 @@ export const ProfileScreen = () => {
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Conta</Text>
         
-        <Pressable style={styles.menuItem}>
+        <Pressable style={styles.menuItem} onPress={handlePersonalData}>
           <View style={styles.menuIconContainer}>
             <Text style={styles.menuIcon}>👤</Text>
           </View>
@@ -59,7 +100,7 @@ export const ProfileScreen = () => {
           <Text style={styles.menuArrow}>›</Text>
         </Pressable>
 
-        <Pressable style={styles.menuItem}>
+        <Pressable style={styles.menuItem} onPress={handleChangePassword}>
           <View style={styles.menuIconContainer}>
             <Text style={styles.menuIcon}>🔐</Text>
           </View>
@@ -86,7 +127,7 @@ export const ProfileScreen = () => {
           <Text style={styles.menuArrow}>›</Text>
         </Pressable>
 
-        <Pressable style={styles.menuItem}>
+        <Pressable style={styles.menuItem} onPress={handleFavorites}>
           <View style={styles.menuIconContainer}>
             <Text style={styles.menuIcon}>❤️</Text>
           </View>
@@ -113,7 +154,7 @@ export const ProfileScreen = () => {
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Configurações</Text>
         
-        <Pressable style={styles.menuItem}>
+        <Pressable style={styles.menuItem} onPress={handleNotifications}>
           <View style={styles.menuIconContainer}>
             <Text style={styles.menuIcon}>🔔</Text>
           </View>
@@ -124,7 +165,7 @@ export const ProfileScreen = () => {
           <Text style={styles.menuArrow}>›</Text>
         </Pressable>
 
-        <Pressable style={styles.menuItem}>
+        <Pressable style={styles.menuItem} onPress={handlePrivacyTerms}>
           <View style={styles.menuIconContainer}>
             <Text style={styles.menuIcon}>📋</Text>
           </View>

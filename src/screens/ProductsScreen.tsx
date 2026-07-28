@@ -97,16 +97,16 @@ export const ProductsScreen = ({ route }: Props) => {
           )}
 
           {/* Badges */}
-          {discount > 0 && (
+          {discount > 0 ? (
             <View style={styles.discountBadge}>
               <Text style={styles.discountBadgeText}>-{discount}%</Text>
             </View>
-          )}
-          {item.is_featured && (
+          ) : null}
+          {item.is_featured ? (
             <View style={styles.starBadge}>
               <Text style={{ fontSize: 10 }}>⭐</Text>
             </View>
-          )}
+          ) : null}
 
           {/* Info */}
           <View style={styles.productInfo}>
@@ -116,9 +116,9 @@ export const ProductsScreen = ({ route }: Props) => {
             ) : null}
             <View style={styles.priceRow}>
               <Text style={styles.finalPrice}>{BRL.format(finalPrice)}</Text>
-              {discount > 0 && (
+              {discount > 0 ? (
                 <Text style={styles.originalPrice}>{BRL.format(item.price)}</Text>
-              )}
+              ) : null}
             </View>
           </View>
 
@@ -141,19 +141,19 @@ export const ProductsScreen = ({ route }: Props) => {
         <View style={styles.header}>
           <View>
             <Text style={styles.headerTitle}>Produtos</Text>
-            {!isLoading && (
+            {!isLoading ? (
               <Text style={styles.headerSub}>
                 {filtered.length} {filtered.length === 1 ? 'resultado' : 'resultados'}
               </Text>
-            )}
+            ) : null}
           </View>
           <View style={styles.cartBtn}>
             <Text style={styles.cartEmoji}>🛒</Text>
-            {getTotalItems() > 0 && (
+            {getTotalItems() > 0 ? (
               <View style={styles.cartBadge}>
                 <Text style={styles.cartBadgeText}>{getTotalItems()}</Text>
               </View>
-            )}
+            ) : null}
           </View>
         </View>
 
@@ -167,11 +167,11 @@ export const ProductsScreen = ({ route }: Props) => {
             value={searchQuery}
             onChangeText={setSearchQuery}
           />
-          {searchQuery.length > 0 && (
+          {searchQuery.length > 0 ? (
             <Pressable onPress={() => setSearchQuery('')}>
               <Text style={styles.clearBtn}>✕</Text>
             </Pressable>
-          )}
+          ) : null}
         </View>
 
         {/* Tabs Digital / Físico */}
@@ -190,7 +190,7 @@ export const ProductsScreen = ({ route }: Props) => {
         </View>
 
         {/* Filtro de categoria de livro */}
-        {bookCategories.length > 0 && (
+        {bookCategories.length > 0 ? (
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -211,17 +211,17 @@ export const ProductsScreen = ({ route }: Props) => {
               </Pressable>
             ))}
           </ScrollView>
-        )}
+        ) : null}
 
         {/* Erro */}
-        {error && (
+        {error ? (
           <View style={styles.errorBox}>
             <Text style={styles.errorText}>{error.message}</Text>
             <Pressable onPress={refetch} style={styles.retryBtn}>
               <Text style={styles.retryText}>Tentar novamente</Text>
             </Pressable>
           </View>
-        )}
+        ) : null}
 
         {/* Lista de produtos */}
         {isLoading ? (
