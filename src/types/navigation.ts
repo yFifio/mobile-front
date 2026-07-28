@@ -42,9 +42,10 @@ export type ProfileStackParamList = {
 // ─── Admin Stack (separado) ───────────────────────────────────────────────────
 export type AdminStackParamList = {
   AdminDashboard: undefined;
+  AdminCategoryList: undefined;
+  AdminCategoryForm: { categoryId?: number } | undefined;
   AdminProducts: undefined;
   AdminProductEdit: { productId?: number };
-  AdminCategories: undefined;
   AdminOrders: undefined;
   AdminCoupons: undefined;
 };

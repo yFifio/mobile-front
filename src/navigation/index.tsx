@@ -17,6 +17,9 @@ import { OrderSuccessScreen } from '../screens/OrderSuccessScreen';
 import { MyOrdersScreen } from '../screens/MyOrdersScreen';
 import { MyDownloadsScreen } from '../screens/MyDownloadsScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
+import { AdminDashboardScreen } from '../screens/AdminDashboardScreen';
+import { CategoryListScreen } from '../screens/CategoryListScreen';
+import { CategoryFormScreen } from '../screens/CategoryFormScreen';
 import { LoginScreen } from '../screens/LoginScreen';
 import { RegisterScreen } from '../screens/RegisterScreen';
 
@@ -29,6 +32,7 @@ import {
   CartStackParamList,
   OrdersStackParamList,
   ProfileStackParamList,
+  AdminStackParamList,
 } from '../types/navigation';
 
 // ─── Stacks ───────────────────────────────────────────────────────────────────
@@ -41,6 +45,7 @@ const ProductsStack = createNativeStackNavigator<ProductsStackParamList>();
 const CartStack = createNativeStackNavigator<CartStackParamList>();
 const OrdersStack = createNativeStackNavigator<OrdersStackParamList>();
 const ProfileStack = createNativeStackNavigator<ProfileStackParamList>();
+const AdminStack = createNativeStackNavigator<AdminStackParamList>();
 
 // ─── Opções de header compartilhadas ──────────────────────────────────────────
 
@@ -118,6 +123,28 @@ const ProfileNavigator = () => (
   </ProfileStack.Navigator>
 );
 
+const AdminNavigator = () => (
+  <AdminStack.Navigator
+    screenOptions={{ ...sharedHeaderOptions, headerTitle: 'Painel Admin' }}
+  >
+    <AdminStack.Screen
+      name="AdminDashboard"
+      component={AdminDashboardScreen}
+      options={{ ...sharedHeaderOptions, headerTitle: 'Dashboard Admin' }}
+    />
+    <AdminStack.Screen
+      name="AdminCategoryList"
+      component={CategoryListScreen}
+      options={{ ...sharedHeaderOptions, headerTitle: 'Categorias' }}
+    />
+    <AdminStack.Screen
+      name="AdminCategoryForm"
+      component={CategoryFormScreen}
+      options={{ ...sharedHeaderOptions, headerTitle: 'Formulário de Categoria' }}
+    />
+  </AdminStack.Navigator>
+);
+
 // ─── AppNavigator (Bottom Tabs) ───────────────────────────────────────────────
 
 const AppNavigator = () => (
@@ -174,7 +201,7 @@ const SplashScreen = () => (
 // Não há redirecionamento explícito — o React Navigation gerencia a animação.
 
 export const Navigation = () => {
-  const { user, isLoading } = useAuth();
+  const { user, isAdmin, isLoading } = useAuth();
 
   if (isLoading) {
     return <SplashScreen />;
@@ -185,6 +212,8 @@ export const Navigation = () => {
       <RootStack.Navigator screenOptions={{ headerShown: false }}>
         {user === null ? (
           <RootStack.Screen name="Auth" component={AuthNavigator} />
+        ) : isAdmin ? (
+          <RootStack.Screen name="Admin" component={AdminNavigator} />
         ) : (
           <RootStack.Screen name="App" component={AppNavigator} />
         )}

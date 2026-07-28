@@ -1,0 +1,152 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { AdminStackParamList } from '../types/navigation';
+import { apiRequest } from '../lib/api';
+
+type Props = NativeStackScreenProps<AdminStackParamList, 'AdminDashboard'>;
+
+type ProductApi = {
+  id: number;
+  is_active?: boolean;
+};
+
+type OrderApi = {
+  id: number;
+  status: 'pending' | 'paid' | 'shipped' | 'delivered' | 'cancelled';
+  total_price: number;
+};
+
+type ProductsResponse = ProductApi[] | { data?: ProductApi[] };
+type OrdersResponse = OrderApi[] | { data?: OrderApi[]; rows?: OrderApi[] };
+
+const C = {
+  bg: '#1a1a2e',
+  surface: '#2d2d44',
+  border: '#3d3d5c',
+  text: '#f5f5f5',
+  muted: '#9ca3af',
+  primary: '#d946ef',
+  success: '#22c55e',
+  warning: '#f59e0b',
+};
+
+const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+export const AdminDashboardScreen = ({ navigation }: Props) => {
+  const [loading, setLoading] = useState(true);
+  const [orders, setOrders] = useState<OrderApi[]>([]);
+  const [products, setProducts] = useState<ProductApi[]>([]);
+
+  useEffect(() => {
+    let mounted = true;
+
+    const load = async () => {
+      try {
+        const [ordersRes, productsRes] = await Promise.all([
+          apiRequest<OrdersResponse>('/orders'),
+          apiRequest<ProductsResponse>('/products'),
+        ]);
+
+        if (!mounted) return;
+
+        const orderList = Array.isArray(ordersRes)
+          ? ordersRes
+          : (ordersRes.data || ordersRes.rows || []);
+
+        const productList = Array.isArray(productsRes)
+          ? productsRes
+          : (productsRes.data || []);
+
+        setOrders(orderList);
+        setProducts(productList);
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    };
+
+    load();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const metrics = useMemo(() => {
+    const totalSales = orders
+      .filter((o) => o.status === 'paid' || o.status === 'delivered')
+      .reduce((acc, o) => acc + Number(o.total_price || 0), 0);
+
+    const pendingOrders = orders.filter((o) => o.status === 'pending').length;
+    const activeProducts = products.filter((p) => p.is_active !== false).length;
+
+    return { totalSales, pendingOrders, activeProducts };
+  }, [orders, products]);
+
+  return (
+    <SafeAreaView style={styles.safe}>
+      <View style={styles.container}>
+        <Text style={styles.title}>Painel Administrativo</Text>
+        <Text style={styles.subtitle}>Resumo rápido da operação</Text>
+
+        {loading ? (
+          <View style={styles.loaderWrap}>
+            <ActivityIndicator size="large" color={C.primary} />
+          </View>
+        ) : (
+          <View style={styles.cardsWrap}>
+            <View style={styles.card}>
+              <Text style={styles.cardLabel}>Total de Vendas</Text>
+              <Text style={[styles.cardValue, { color: C.success }]}>{BRL.format(metrics.totalSales)}</Text>
+            </View>
+
+            <View style={styles.card}>
+              <Text style={styles.cardLabel}>Pedidos Pendentes</Text>
+              <Text style={[styles.cardValue, { color: C.warning }]}>{metrics.pendingOrders}</Text>
+            </View>
+
+            <View style={styles.card}>
+              <Text style={styles.cardLabel}>Produtos Ativos</Text>
+              <Text style={[styles.cardValue, { color: C.primary }]}>{metrics.activeProducts}</Text>
+            </View>
+          </View>
+        )}
+
+        <View style={styles.actionsWrap}>
+          <Pressable
+            style={styles.primaryBtn}
+            onPress={() => navigation.navigate('AdminCategoryList')}
+          >
+            <Text style={styles.primaryBtnText}>Gerenciar Categorias</Text>
+          </Pressable>
+        </View>
+      </View>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: C.bg },
+  container: { flex: 1, backgroundColor: C.bg, padding: 16 },
+  title: { color: C.text, fontSize: 26, fontWeight: '800' },
+  subtitle: { color: C.muted, fontSize: 13, marginTop: 4, marginBottom: 16 },
+  loaderWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  cardsWrap: { gap: 12 },
+  card: {
+    backgroundColor: C.surface,
+    borderWidth: 1,
+    borderColor: C.border,
+    borderRadius: 12,
+    padding: 14,
+  },
+  cardLabel: { color: C.muted, fontSize: 12, marginBottom: 8 },
+  cardValue: { color: C.text, fontSize: 28, fontWeight: '800' },
+  actionsWrap: { marginTop: 18 },
+  primaryBtn: {
+    backgroundColor: C.primary,
+    borderRadius: 10,
+    paddingVertical: 13,
+    alignItems: 'center',
+  },
+  primaryBtnText: { color: '#fff', fontWeight: '800', fontSize: 15 },
+});
