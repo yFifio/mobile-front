@@ -99,11 +99,13 @@ export const HomeScreen = ({ navigation }: Props) => {
   const handleAddToCart = (product: Product) => addItem(product);
 
   const goToProducts = (tab?: 'digital' | 'physical') => {
-    navigation.getParent()?.navigate('ProductsTab' as never, { tab } as never);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (navigation.getParent() as any)?.navigate('ProductsTab', { tab });
   };
 
   const goToCart = () => {
-    navigation.getParent()?.navigate('CartTab' as never);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (navigation.getParent() as any)?.navigate('CartTab');
   };
 
   return (

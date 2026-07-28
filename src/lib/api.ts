@@ -52,7 +52,7 @@ const parseResponseBody = async (response: Response) => {
   }
 };
 
-const REQUEST_TIMEOUT_MS = 2500;
+const REQUEST_TIMEOUT_MS = 10000;
 
 const timeoutRequest = (url: string) =>
   new Promise<Response>((_, reject) => {
@@ -67,27 +67,33 @@ const fetchWithTimeout = async (url: string, init?: RequestInit) => {
 };
 
 const tryRequest = async (endpoint: string, init?: RequestInit) => {
-  const errorMessages: string[] = [];
+  const networkErrors: string[] = [];
 
   for (const baseUrl of apiBaseCandidates) {
+    let response: Response;
     try {
-      const response = await fetchWithTimeout(`${baseUrl}${endpoint}`, init);
-      if (!response.ok) {
-        const payload = await parseResponseBody(response).catch(() => ({} as { error?: string; message?: string }));
-        throw new Error(payload.error || payload.message || `Erro API: ${response.status}`);
-      }
-
-      return parseResponseBody(response);
-    } catch (error) {
-      const message = formatErrorMessage(error);
-
-      errorMessages.push(`${baseUrl}${endpoint} → ${message}`);
+      response = await fetchWithTimeout(`${baseUrl}${endpoint}`, init);
+    } catch (networkError) {
+      // Falha de rede ou timeout → tenta o próximo candidato
+      networkErrors.push(`${baseUrl}${endpoint} → ${formatErrorMessage(networkError)}`);
+      continue;
     }
+
+    // O servidor respondeu (qualquer status) → não tenta outros candidatos
+    if (!response.ok) {
+      const payload = await parseResponseBody(response).catch(
+        () => ({} as { error?: string; message?: string }),
+      );
+      throw new Error(payload?.error || payload?.message || `Erro API: ${response.status}`);
+    }
+
+    return parseResponseBody(response);
   }
 
+  // Todos os candidatos falharam por problemas de rede/timeout
   throw new Error(
-    errorMessages.length > 0
-      ? `Não foi possível conectar ao backend. Tentativas: ${errorMessages.join(' | ')}`
+    networkErrors.length > 0
+      ? `Não foi possível conectar ao backend. Tentativas: ${networkErrors.join(' | ')}`
       : 'Não foi possível conectar ao backend.',
   );
 };
