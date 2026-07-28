@@ -28,8 +28,8 @@ const runtimeHost = getRuntimeHostFromExpo();
 const localNetworkApiUrl = runtimeHost ? `http://${runtimeHost}:3001/api` : null;
 
 const preferredApiUrls = [
-  configuredApiUrl && !isLoopbackUrl(configuredApiUrl) ? configuredApiUrl : null,
   localNetworkApiUrl,
+  configuredApiUrl && !isLoopbackUrl(configuredApiUrl) ? configuredApiUrl : null,
   configuredApiUrl,
   'http://10.0.2.2:3001/api',
   'http://127.0.0.1:3001/api',

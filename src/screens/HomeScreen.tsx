@@ -49,11 +49,11 @@ export const HomeScreen = ({ navigation }: Props) => {
   };
 
   const handleViewProducts = () => {
-    navigation.navigate('Products');
+    navigation.getParent()?.navigate('ProductsTab' as never);
   };
 
   const handleViewCart = () => {
-    navigation.navigate('Cart');
+    navigation.getParent()?.navigate('CartTab' as never);
   };
 
   return (
