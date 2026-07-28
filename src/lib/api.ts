@@ -52,12 +52,26 @@ const parseResponseBody = async (response: Response) => {
   }
 };
 
+const REQUEST_TIMEOUT_MS = 2500;
+
+const timeoutRequest = (url: string) =>
+  new Promise<Response>((_, reject) => {
+    setTimeout(() => {
+      reject(new Error(`Timeout após ${REQUEST_TIMEOUT_MS}ms em ${url}`));
+    }, REQUEST_TIMEOUT_MS);
+  });
+
+const fetchWithTimeout = async (url: string, init?: RequestInit) => {
+  const fetchPromise = fetch(url, init);
+  return Promise.race([fetchPromise, timeoutRequest(url)]);
+};
+
 const tryRequest = async (endpoint: string, init?: RequestInit) => {
   const errorMessages: string[] = [];
 
   for (const baseUrl of apiBaseCandidates) {
     try {
-      const response = await fetch(`${baseUrl}${endpoint}`, init);
+      const response = await fetchWithTimeout(`${baseUrl}${endpoint}`, init);
       if (!response.ok) {
         const payload = await parseResponseBody(response).catch(() => ({} as { error?: string; message?: string }));
         throw new Error(payload.error || payload.message || `Erro API: ${response.status}`);
@@ -65,7 +79,9 @@ const tryRequest = async (endpoint: string, init?: RequestInit) => {
 
       return parseResponseBody(response);
     } catch (error) {
-      errorMessages.push(`${baseUrl}${endpoint} → ${formatErrorMessage(error)}`);
+      const message = formatErrorMessage(error);
+
+      errorMessages.push(`${baseUrl}${endpoint} → ${message}`);
     }
   }
 

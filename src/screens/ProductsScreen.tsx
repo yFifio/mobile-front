@@ -38,7 +38,14 @@ export const ProductsScreen = () => {
     setLoading(true);
     setError('');
     try {
-      const response = await api.listProducts();
+      const response = await Promise.race([
+        api.listProducts(),
+        new Promise<never>((_, reject) => {
+          setTimeout(() => {
+            reject(new Error('Tempo de resposta excedido ao carregar produtos.'));
+          }, 10000);
+        }),
+      ]);
       const allProducts = response.data || [];
       const filtered = allProducts.filter((p) => p.category === activeTab);
       setProducts(filtered);
