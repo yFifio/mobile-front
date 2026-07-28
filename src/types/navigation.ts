@@ -1,6 +1,57 @@
-export type RootStackParamList = {
+// ─── Auth (rotas públicas) ────────────────────────────────────────────────────
+export type AuthStackParamList = {
+  Login: undefined;
+  Register: undefined;
+};
+
+// ─── App Tabs (raiz autenticada) ──────────────────────────────────────────────
+export type AppTabParamList = {
+  HomeTab: undefined;
+  ProductsTab: undefined;
+  CartTab: undefined;
+  OrdersTab: undefined;
+  ProfileTab: undefined;
+};
+
+// ─── Stacks filhos das tabs ───────────────────────────────────────────────────
+export type HomeStackParamList = {
   Home: undefined;
-  Products: undefined;
+  ProductDetail: { productId: number };
+};
+
+export type ProductsStackParamList = {
+  Products: { categoryId?: number; search?: string } | undefined;
+  ProductDetail: { productId: number };
+};
+
+export type CartStackParamList = {
   Cart: undefined;
+  Checkout: undefined;
+  OrderSuccess: { orderId: number };
+};
+
+export type OrdersStackParamList = {
+  MyOrders: undefined;
+  MyDownloads: undefined;
+};
+
+export type ProfileStackParamList = {
   Profile: undefined;
+};
+
+// ─── Admin Stack (separado) ───────────────────────────────────────────────────
+export type AdminStackParamList = {
+  AdminDashboard: undefined;
+  AdminProducts: undefined;
+  AdminProductEdit: { productId?: number };
+  AdminCategories: undefined;
+  AdminOrders: undefined;
+  AdminCoupons: undefined;
+};
+
+// ─── Root Navigator ───────────────────────────────────────────────────────────
+export type RootStackParamList = {
+  Auth: undefined;
+  App: undefined;
+  Admin: undefined;
 };

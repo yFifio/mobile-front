@@ -98,3 +98,29 @@ export const api = {
   getProduct: async (id: number) => tryRequest(`/products/${id}`) as Promise<ProductItem>,
 };
 
+// ─── Utilitário genérico (equivalente ao apiRequest do web) ──────────────────
+// O token é injetado pelo caller via options.headers ou pode ser configurado
+// globalmente através de setAuthToken abaixo.
+
+let _authToken: string | null = null;
+
+export const setAuthToken = (token: string | null) => {
+  _authToken = token;
+};
+
+export const apiRequest = async <T = unknown>(
+  endpoint: string,
+  options: RequestInit = {},
+): Promise<T> => {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...(options.headers as Record<string, string>),
+  };
+
+  if (_authToken) {
+    headers['Authorization'] = `Bearer ${_authToken}`;
+  }
+
+  return tryRequest(endpoint, { ...options, headers }) as Promise<T>;
+};
+
