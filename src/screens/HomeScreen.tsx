@@ -1,449 +1,415 @@
-import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, Text, View, Image } from 'react-native';
+import React from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  Image,
+  Pressable,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { api, type ProductItem } from '../lib/api';
+import { HomeStackParamList } from '../types/navigation';
+import { useAllProducts, useCategories } from '../hooks/useProducts';
 import { useCart } from '../hooks/useCart';
-import { RootStackParamList } from '../types/navigation';
+import type { Product } from '../types';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
+type Props = NativeStackScreenProps<HomeStackParamList, 'Home'>;
 
-const COLORS = {
-  background: '#f8f9fa',
-  foreground: '#1a1a1a',
-  border: '#e5e7eb',
-  primary: '#2563eb',
-  primaryLight: '#dbeafe',
-  secondary: '#059669',
-  accent: '#dc2626',
-  muted: '#6b7280',
-  card: '#ffffff',
+// ─── Design tokens ────────────────────────────────────────────────────────────
+const C = {
+  bg: '#1a1a2e',
+  surface: '#2d2d44',
+  border: '#3d3d5c',
+  primary: '#d946ef',
+  primaryDim: 'rgba(217,70,239,0.15)',
+  accent: '#22d3ee',
+  accentDim: 'rgba(34,211,238,0.15)',
+  text: '#f5f5f5',
+  muted: '#9ca3af',
+  danger: '#ef4444',
+  card: '#252540',
+  green: '#22c55e',
+  greenDim: 'rgba(34,197,94,0.15)',
 };
 
+const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+// ─── Sub-componentes ──────────────────────────────────────────────────────────
+
+const ProductCard = ({
+  item,
+  onPress,
+}: {
+  item: Product;
+  onPress: (p: Product) => void;
+}) => {
+  const finalPrice = item.discount_percent
+    ? item.price * (1 - item.discount_percent / 100)
+    : item.price;
+
+  return (
+    <Pressable style={styles.card} onPress={() => onPress(item)}>
+      {item.image_url ? (
+        <Image source={{ uri: item.image_url }} style={styles.cardImage} resizeMode="cover" />
+      ) : (
+        <View style={styles.cardImagePlaceholder}>
+          <Text style={styles.cardImageEmoji}>
+            {item.category === 'digital' ? '📱' : '📦'}
+          </Text>
+        </View>
+      )}
+
+      {item.discount_percent ? (
+        <View style={styles.discountBadge}>
+          <Text style={styles.discountText}>-{item.discount_percent}%</Text>
+        </View>
+      ) : null}
+
+      {item.is_featured ? (
+        <View style={styles.featuredBadge}>
+          <Text style={styles.featuredBadgeText}>⭐</Text>
+        </View>
+      ) : null}
+
+      <View style={styles.cardBody}>
+        <Text style={styles.cardName} numberOfLines={2}>{item.name}</Text>
+        <View style={styles.cardPriceRow}>
+          <Text style={styles.cardPrice}>{BRL.format(finalPrice)}</Text>
+          {item.discount_percent ? (
+            <Text style={styles.cardOriginalPrice}>{BRL.format(item.price)}</Text>
+          ) : null}
+        </View>
+      </View>
+    </Pressable>
+  );
+};
+
+// ─── Tela ─────────────────────────────────────────────────────────────────────
+
 export const HomeScreen = ({ navigation }: Props) => {
-  const [featuredProducts, setFeaturedProducts] = useState<ProductItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { digital, physical, featured, isLoading, refetch } = useAllProducts();
+  const { data: categories } = useCategories();
 
   const addItem = useCart((state) => state.addItem);
   const getTotalItems = useCart((state) => state.getTotalItems);
 
-  const testConnection = useCallback(async () => {
-    setLoading(true);
-    try {
-      await api.getHealth();
-      const response = await api.listProducts();
-      const featured = (response.data || []).filter((p) => p.is_featured);
-      setFeaturedProducts(featured.slice(0, 6));
-    } catch (error) {
-      setFeaturedProducts([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const handleAddToCart = (product: Product) => addItem(product);
 
-  useEffect(() => {
-    testConnection();
-  }, [testConnection]);
-
-  const handleAddToCart = (product: ProductItem) => {
-    addItem(product as any);
+  const goToProducts = (tab?: 'digital' | 'physical') => {
+    navigation.getParent()?.navigate('ProductsTab' as never, { tab } as never);
   };
 
-  const handleViewProducts = () => {
-    navigation.getParent()?.navigate('ProductsTab' as never);
-  };
-
-  const handleViewCart = () => {
+  const goToCart = () => {
     navigation.getParent()?.navigate('CartTab' as never);
   };
 
   return (
-    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-      {/* Header */}
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.headerTitle}>Colorir & Brincar</Text>
-          <Text style={styles.headerSubtitle}>Compre com confiança</Text>
-        </View>
-        <Pressable
-          style={styles.cartBadge}
-          onPress={handleViewCart}
-        >
-          <Text style={styles.cartIcon}>🛒</Text>
-          {getTotalItems() > 0 && (
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>{getTotalItems()}</Text>
-            </View>
-          )}
-        </Pressable>
-      </View>
+    <SafeAreaView style={styles.safeArea}>
+      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
 
-      {/* Search Bar */}
-      <Pressable
-        style={styles.searchBar}
-        onPress={handleViewProducts}
-      >
-        <Text style={styles.searchIcon}>🔍</Text>
-        <Text style={styles.searchPlaceholder}>Buscar produtos...</Text>
-      </Pressable>
-
-      {/* Banner Categories */}
-      <View style={styles.categoriesContainer}>
-        <Pressable 
-          style={[styles.categoryBanner, styles.categoryDigital]}
-          onPress={handleViewProducts}
-        >
-          <Text style={styles.categoryEmoji}>📱</Text>
-          <Text style={styles.categoryTitle}>E-books & Digitais</Text>
-          <Text style={styles.categoryCount}>50+ produtos</Text>
-        </Pressable>
-        <Pressable 
-          style={[styles.categoryBanner, styles.categoryPhysical]}
-          onPress={handleViewProducts}
-        >
-          <Text style={styles.categoryEmoji}>📦</Text>
-          <Text style={styles.categoryTitle}>Produtos Físicos</Text>
-          <Text style={styles.categoryCount}>30+ produtos</Text>
-        </Pressable>
-      </View>
-
-      {/* Featured Section */}
-      {!loading && featuredProducts.length > 0 && (
-        <View style={styles.featuredSection}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>⭐ Em Destaque</Text>
-            <Pressable onPress={handleViewProducts}>
-              <Text style={styles.seeAllText}>Ver Tudo →</Text>
-            </Pressable>
+        {/* ── Header ──────────────────────────────────────────────────── */}
+        <View style={styles.header}>
+          <View>
+            <Text style={styles.headerTitle}>Colorir & Brincar</Text>
+            <Text style={styles.headerSubtitle}>Livros para colorir e muito mais</Text>
           </View>
-
-          <FlatList
-            horizontal
-            scrollEnabled={false}
-            data={featuredProducts.slice(0, 3)}
-            keyExtractor={(item) => item.id.toString()}
-            contentContainerStyle={styles.featuredList}
-            renderItem={({ item }) => (
-              <Pressable
-                style={styles.featuredCard}
-                onPress={() => handleAddToCart(item)}
-              >
-                {item.image_url ? (
-                  <Image
-                    source={{ uri: item.image_url }}
-                    style={styles.featuredImage}
-                  />
-                ) : (
-                  <View style={styles.placeholderImage}>
-                    <Text style={styles.placeholderText}>
-                      {item.category === 'digital' ? '📱' : '📦'}
-                    </Text>
-                  </View>
-                )}
-                {item.discount_percent ? (
-                  <View style={styles.discountBadge}>
-                    <Text style={styles.discountText}>-{item.discount_percent}%</Text>
-                  </View>
-                ) : null}
-                <View style={styles.featuredCardContent}>
-                  <Text style={styles.featuredCardName} numberOfLines={2}>
-                    {item.name}
-                  </Text>
-                  <Text style={styles.featuredCardPrice}>
-                    R$ {Number(item.price || 0).toFixed(2)}
-                  </Text>
-                </View>
-              </Pressable>
+          <Pressable style={styles.cartBtn} onPress={goToCart}>
+            <Text style={styles.cartEmoji}>🛒</Text>
+            {getTotalItems() > 0 && (
+              <View style={styles.cartBadge}>
+                <Text style={styles.cartBadgeText}>{getTotalItems()}</Text>
+              </View>
             )}
-          />
-        </View>
-      )}
-
-      {/* New Arrivals Section */}
-      <View style={styles.newArrivalsSection}>
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>🆕 Novidades</Text>
-          <Pressable onPress={handleViewProducts}>
-            <Text style={styles.seeAllText}>Ver Tudo →</Text>
           </Pressable>
         </View>
 
-        {loading ? (
-          <View style={styles.loaderContainer}>
-            <ActivityIndicator size="small" color={COLORS.primary} />
-          </View>
-        ) : (
-          <FlatList
-            horizontal
-            scrollEnabled={false}
-            data={featuredProducts.slice(3, 6)}
-            keyExtractor={(item) => item.id.toString()}
-            contentContainerStyle={styles.featuredList}
-            renderItem={({ item }) => (
-              <Pressable
-                style={styles.featuredCard}
-                onPress={() => handleAddToCart(item)}
-              >
-                {item.image_url ? (
-                  <Image
-                    source={{ uri: item.image_url }}
-                    style={styles.featuredImage}
-                  />
-                ) : (
-                  <View style={styles.placeholderImage}>
-                    <Text style={styles.placeholderText}>
-                      {item.category === 'digital' ? '📱' : '📦'}
-                    </Text>
-                  </View>
-                )}
-                {item.discount_percent ? (
-                  <View style={styles.discountBadge}>
-                    <Text style={styles.discountText}>-{item.discount_percent}%</Text>
-                  </View>
-                ) : null}
-                <View style={styles.featuredCardContent}>
-                  <Text style={styles.featuredCardName} numberOfLines={2}>
-                    {item.name}
-                  </Text>
-                  <Text style={styles.featuredCardPrice}>
-                    R$ {Number(item.price || 0).toFixed(2)}
-                  </Text>
-                </View>
-              </Pressable>
-            )}
-          />
-        )}
-      </View>
-
-      {/* CTA Section */}
-      <View style={styles.ctaSection}>
-        <Text style={styles.ctaTitle}>Não encontrou o que procura?</Text>
-        <Pressable
-          style={styles.ctaButton}
-          onPress={handleViewProducts}
-        >
-          <Text style={styles.ctaButtonText}>Explorar Catálogo Completo</Text>
+        {/* ── Barra de busca (atalho para ProductsScreen) ─────────────── */}
+        <Pressable style={styles.searchBar} onPress={() => goToProducts()}>
+          <Text style={styles.searchIcon}>🔍</Text>
+          <Text style={styles.searchPlaceholder}>Buscar produtos...</Text>
         </Pressable>
-      </View>
 
-      {/* Footer Space */}
-      <View style={styles.footer} />
-    </ScrollView>
+        {/* ── Banners de categoria com contagens reais ─────────────────── */}
+        <View style={styles.banners}>
+          <Pressable
+            style={[styles.banner, { backgroundColor: C.primaryDim, borderColor: C.primary }]}
+            onPress={() => goToProducts('digital')}
+          >
+            <Text style={styles.bannerEmoji}>📱</Text>
+            <Text style={styles.bannerTitle}>Digitais</Text>
+            <Text style={styles.bannerCount}>
+              {isLoading ? '...' : `${digital.length} produto${digital.length !== 1 ? 's' : ''}`}
+            </Text>
+          </Pressable>
+
+          <Pressable
+            style={[styles.banner, { backgroundColor: C.accentDim, borderColor: C.accent }]}
+            onPress={() => goToProducts('physical')}
+          >
+            <Text style={styles.bannerEmoji}>📦</Text>
+            <Text style={styles.bannerTitle}>Físicos</Text>
+            <Text style={styles.bannerCount}>
+              {isLoading ? '...' : `${physical.length} produto${physical.length !== 1 ? 's' : ''}`}
+            </Text>
+          </Pressable>
+        </View>
+
+        {/* ── Categorias de livro ──────────────────────────────────────── */}
+        {categories.length > 0 && (
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>🏷️ Categorias</Text>
+            </View>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <View style={styles.chipRow}>
+                {categories.map((cat) => (
+                  <Pressable
+                    key={cat.id}
+                    style={styles.chip}
+                    onPress={() => goToProducts()}
+                  >
+                    <Text style={styles.chipText}>{cat.name}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            </ScrollView>
+          </View>
+        )}
+
+        {/* ── Em Destaque ──────────────────────────────────────────────── */}
+        {isLoading ? (
+          <View style={styles.loader}>
+            <ActivityIndicator color={C.primary} />
+            <Text style={styles.loaderText}>Carregando produtos...</Text>
+          </View>
+        ) : featured.length > 0 ? (
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>⭐ Em Destaque</Text>
+              <Pressable onPress={() => goToProducts()}>
+                <Text style={styles.seeAll}>Ver tudo →</Text>
+              </Pressable>
+            </View>
+            <FlatList
+              horizontal
+              data={featured}
+              keyExtractor={(item) => `featured-${item.id}`}
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.hList}
+              renderItem={({ item }) => (
+                <ProductCard item={item} onPress={handleAddToCart} />
+              )}
+            />
+          </View>
+        ) : null}
+
+        {/* ── Digitais recentes ────────────────────────────────────────── */}
+        {!isLoading && digital.length > 0 && (
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>📱 Digitais</Text>
+              <Pressable onPress={() => goToProducts('digital')}>
+                <Text style={styles.seeAll}>Ver tudo →</Text>
+              </Pressable>
+            </View>
+            <FlatList
+              horizontal
+              data={digital.slice(0, 8)}
+              keyExtractor={(item) => `digital-${item.id}`}
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.hList}
+              renderItem={({ item }) => (
+                <ProductCard item={item} onPress={handleAddToCart} />
+              )}
+            />
+          </View>
+        )}
+
+        {/* ── Físicos recentes ─────────────────────────────────────────── */}
+        {!isLoading && physical.length > 0 && (
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>📦 Físicos</Text>
+              <Pressable onPress={() => goToProducts('physical')}>
+                <Text style={styles.seeAll}>Ver tudo →</Text>
+              </Pressable>
+            </View>
+            <FlatList
+              horizontal
+              data={physical.slice(0, 8)}
+              keyExtractor={(item) => `physical-${item.id}`}
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.hList}
+              renderItem={({ item }) => (
+                <ProductCard item={item} onPress={handleAddToCart} />
+              )}
+            />
+          </View>
+        )}
+
+        {/* ── CTA ──────────────────────────────────────────────────────── */}
+        <Pressable style={styles.cta} onPress={() => goToProducts()}>
+          <Text style={styles.ctaText}>🛍️  Ver Catálogo Completo</Text>
+        </Pressable>
+
+        <View style={{ height: 32 }} />
+      </ScrollView>
+    </SafeAreaView>
   );
 };
 
+// ─── Estilos ──────────────────────────────────────────────────────────────────
+
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.background,
-  },
+  safeArea: { flex: 1, backgroundColor: C.bg },
+  container: { flex: 1, backgroundColor: C.bg },
+
+  // Header
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingTop: 12,
+    paddingTop: 16,
     paddingBottom: 8,
   },
-  headerTitle: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: COLORS.foreground,
-  },
-  headerSubtitle: {
-    fontSize: 12,
-    color: COLORS.muted,
-    marginTop: 2,
-  },
+  headerTitle: { fontSize: 22, fontWeight: '800', color: C.text },
+  headerSubtitle: { fontSize: 12, color: C.muted, marginTop: 2 },
+  cartBtn: { position: 'relative', padding: 4 },
+  cartEmoji: { fontSize: 28 },
   cartBadge: {
-    position: 'relative',
-  },
-  cartIcon: {
-    fontSize: 32,
-  },
-  badge: {
     position: 'absolute',
-    top: -8,
-    right: -8,
-    backgroundColor: COLORS.accent,
-    borderRadius: 12,
-    width: 24,
-    height: 24,
+    top: 0,
+    right: 0,
+    backgroundColor: C.danger,
+    borderRadius: 10,
+    minWidth: 20,
+    height: 20,
     justifyContent: 'center',
     alignItems: 'center',
+    paddingHorizontal: 4,
   },
-  badgeText: {
-    color: '#ffffff',
-    fontSize: 12,
-    fontWeight: '700',
-  },
+  cartBadgeText: { color: '#fff', fontSize: 11, fontWeight: '700' },
+
+  // Search
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
     marginHorizontal: 16,
-    marginVertical: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    backgroundColor: COLORS.card,
-    borderRadius: 8,
+    marginVertical: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    backgroundColor: C.surface,
+    borderRadius: 10,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: C.border,
   },
-  searchIcon: {
-    fontSize: 18,
-    marginRight: 8,
-  },
-  searchPlaceholder: {
-    color: COLORS.muted,
-    fontSize: 14,
-  },
-  categoriesContainer: {
-    flexDirection: 'row',
-    paddingHorizontal: 16,
-    gap: 12,
-    marginBottom: 20,
-  },
-  categoryBanner: {
+  searchIcon: { fontSize: 16, marginRight: 8 },
+  searchPlaceholder: { color: C.muted, fontSize: 14 },
+
+  // Banners
+  banners: { flexDirection: 'row', paddingHorizontal: 16, gap: 12, marginBottom: 4 },
+  banner: {
     flex: 1,
-    borderRadius: 12,
+    borderRadius: 14,
+    borderWidth: 1,
     padding: 16,
     alignItems: 'center',
-    justifyContent: 'center',
     minHeight: 110,
+    justifyContent: 'center',
   },
-  categoryDigital: {
-    backgroundColor: '#dbeafe',
-  },
-  categoryPhysical: {
-    backgroundColor: '#dcfce7',
-  },
-  categoryEmoji: {
-    fontSize: 32,
-    marginBottom: 8,
-  },
-  categoryTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: COLORS.foreground,
-    textAlign: 'center',
-  },
-  categoryCount: {
-    fontSize: 11,
-    color: COLORS.muted,
-    marginTop: 2,
-  },
-  featuredSection: {
-    paddingHorizontal: 16,
-    marginBottom: 24,
-  },
-  newArrivalsSection: {
-    paddingHorizontal: 16,
-    marginBottom: 24,
-  },
+  bannerEmoji: { fontSize: 30, marginBottom: 6 },
+  bannerTitle: { fontSize: 14, fontWeight: '700', color: C.text },
+  bannerCount: { fontSize: 11, color: C.muted, marginTop: 2 },
+
+  // Sections
+  section: { paddingHorizontal: 16, marginTop: 20 },
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 12,
   },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: COLORS.foreground,
+  sectionTitle: { fontSize: 17, fontWeight: '700', color: C.text },
+  seeAll: { fontSize: 13, color: C.primary, fontWeight: '600' },
+  hList: { gap: 12 },
+
+  // Chips de categoria
+  chipRow: { flexDirection: 'row', gap: 8 },
+  chip: {
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    backgroundColor: C.surface,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: C.border,
   },
-  seeAllText: {
-    color: COLORS.primary,
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  featuredList: {
-    gap: 12,
-  },
-  featuredCard: {
-    backgroundColor: COLORS.card,
+  chipText: { color: C.text, fontSize: 13 },
+
+  // Loader
+  loader: { alignItems: 'center', paddingVertical: 40, gap: 10 },
+  loaderText: { color: C.muted, fontSize: 14 },
+
+  // Cards
+  card: {
+    width: 150,
+    backgroundColor: C.card,
     borderRadius: 12,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: COLORS.border,
-    width: 160,
-    height: 240,
+    borderColor: C.border,
   },
-  featuredImage: {
+  cardImage: { width: '100%', height: 130 },
+  cardImagePlaceholder: {
     width: '100%',
-    height: 140,
-    backgroundColor: '#f0f0f0',
-  },
-  placeholderImage: {
-    width: '100%',
-    height: 140,
-    backgroundColor: '#f0f0f0',
+    height: 130,
+    backgroundColor: C.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  placeholderText: {
-    fontSize: 48,
-  },
+  cardImageEmoji: { fontSize: 40 },
   discountBadge: {
     position: 'absolute',
     top: 8,
-    right: 8,
-    backgroundColor: COLORS.accent,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    left: 8,
+    backgroundColor: C.danger,
     borderRadius: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
   },
-  discountText: {
-    color: '#ffffff',
+  discountText: { color: '#fff', fontSize: 10, fontWeight: '700' },
+  featuredBadge: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    borderRadius: 6,
+    paddingHorizontal: 5,
+    paddingVertical: 2,
+  },
+  featuredBadgeText: { fontSize: 10 },
+  cardBody: { padding: 10 },
+  cardName: { fontSize: 12, fontWeight: '600', color: C.text, lineHeight: 16 },
+  cardPriceRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
+  cardPrice: { fontSize: 13, fontWeight: '700', color: C.primary },
+  cardOriginalPrice: {
     fontSize: 11,
-    fontWeight: '700',
+    color: C.muted,
+    textDecorationLine: 'line-through',
   },
-  featuredCardContent: {
-    padding: 12,
-  },
-  featuredCardName: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: COLORS.foreground,
-    lineHeight: 16,
-  },
-  featuredCardPrice: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: COLORS.primary,
-    marginTop: 8,
-  },
-  loaderContainer: {
-    paddingVertical: 20,
-    alignItems: 'center',
-  },
-  ctaSection: {
+
+  // CTA
+  cta: {
     marginHorizontal: 16,
-    marginBottom: 24,
-    paddingHorizontal: 16,
-    paddingVertical: 20,
-    backgroundColor: COLORS.primaryLight,
+    marginTop: 24,
+    backgroundColor: C.primary,
     borderRadius: 12,
+    paddingVertical: 14,
     alignItems: 'center',
   },
-  ctaTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: COLORS.foreground,
-    marginBottom: 12,
-    textAlign: 'center',
-  },
-  ctaButton: {
-    backgroundColor: COLORS.primary,
-    paddingHorizontal: 24,
-    paddingVertical: 10,
-    borderRadius: 8,
-  },
-  ctaButtonText: {
-    color: '#ffffff',
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  footer: {
-    height: 20,
-  },
+  ctaText: { color: '#fff', fontWeight: '700', fontSize: 15 },
 });
 
