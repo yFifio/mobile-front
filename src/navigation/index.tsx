@@ -20,6 +20,8 @@ import { ProfileScreen } from '../screens/ProfileScreen';
 import { AdminDashboardScreen } from '../screens/AdminDashboardScreen';
 import { CategoryListScreen } from '../screens/CategoryListScreen';
 import { CategoryFormScreen } from '../screens/CategoryFormScreen';
+import { ProductListScreen } from '../screens/ProductListScreen';
+import { ProductFormScreen } from '../screens/ProductFormScreen';
 import { LoginScreen } from '../screens/LoginScreen';
 import { RegisterScreen } from '../screens/RegisterScreen';
 
@@ -141,6 +143,16 @@ const AdminNavigator = () => (
       name="AdminCategoryForm"
       component={CategoryFormScreen}
       options={{ ...sharedHeaderOptions, headerTitle: 'Formulário de Categoria' }}
+    />
+    <AdminStack.Screen
+      name="AdminProductList"
+      component={ProductListScreen}
+      options={{ ...sharedHeaderOptions, headerTitle: 'Produtos' }}
+    />
+    <AdminStack.Screen
+      name="AdminProductForm"
+      component={ProductFormScreen}
+      options={{ ...sharedHeaderOptions, headerTitle: 'Formulário de Produto' }}
     />
   </AdminStack.Navigator>
 );

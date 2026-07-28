@@ -119,6 +119,13 @@ export const AdminDashboardScreen = ({ navigation }: Props) => {
           >
             <Text style={styles.primaryBtnText}>Gerenciar Categorias</Text>
           </Pressable>
+
+          <Pressable
+            style={styles.secondaryBtn}
+            onPress={() => navigation.navigate('AdminProductList')}
+          >
+            <Text style={styles.secondaryBtnText}>Gerenciar Produtos</Text>
+          </Pressable>
         </View>
       </View>
     </SafeAreaView>
@@ -149,4 +156,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   primaryBtnText: { color: '#fff', fontWeight: '800', fontSize: 15 },
+  secondaryBtn: {
+    marginTop: 10,
+    borderWidth: 1,
+    borderColor: C.border,
+    backgroundColor: '#252540',
+    borderRadius: 10,
+    paddingVertical: 13,
+    alignItems: 'center',
+  },
+  secondaryBtnText: { color: C.text, fontWeight: '800', fontSize: 15 },
 });

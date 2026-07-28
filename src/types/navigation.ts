@@ -44,8 +44,8 @@ export type AdminStackParamList = {
   AdminDashboard: undefined;
   AdminCategoryList: undefined;
   AdminCategoryForm: { categoryId?: number } | undefined;
-  AdminProducts: undefined;
-  AdminProductEdit: { productId?: number };
+  AdminProductList: undefined;
+  AdminProductForm: { productId?: number } | undefined;
   AdminOrders: undefined;
   AdminCoupons: undefined;
 };
