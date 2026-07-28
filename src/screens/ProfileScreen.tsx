@@ -1,0 +1,257 @@
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+
+const COLORS = {
+  background: '#f8f9fa',
+  foreground: '#1a1a1a',
+  primary: '#2563eb',
+  primaryLight: '#dbeafe',
+  secondary: '#059669',
+  accent: '#dc2626',
+  muted: '#6b7280',
+  card: '#ffffff',
+  border: '#e5e7eb',
+};
+
+export const ProfileScreen = () => {
+  return (
+    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+      {/* Header Section */}
+      <View style={styles.header}>
+        <View style={styles.avatar}>
+          <Text style={styles.avatarText}>👤</Text>
+        </View>
+        <Text style={styles.title}>Meu Perfil</Text>
+        <Text style={styles.subtitle}>
+          Gerencie sua conta e compras
+        </Text>
+      </View>
+
+      {/* Account Section */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Conta</Text>
+        
+        <Pressable style={styles.menuItem}>
+          <View style={styles.menuIconContainer}>
+            <Text style={styles.menuIcon}>👤</Text>
+          </View>
+          <View style={styles.menuContent}>
+            <Text style={styles.menuLabel}>Dados Pessoais</Text>
+            <Text style={styles.menuDescription}>Email, telefone e endereço</Text>
+          </View>
+          <Text style={styles.menuArrow}>›</Text>
+        </Pressable>
+
+        <Pressable style={styles.menuItem}>
+          <View style={styles.menuIconContainer}>
+            <Text style={styles.menuIcon}>🔐</Text>
+          </View>
+          <View style={styles.menuContent}>
+            <Text style={styles.menuLabel}>Senha</Text>
+            <Text style={styles.menuDescription}>Alterar sua senha</Text>
+          </View>
+          <Text style={styles.menuArrow}>›</Text>
+        </Pressable>
+      </View>
+
+      {/* Shopping Section */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Compras</Text>
+        
+        <Pressable style={styles.menuItem}>
+          <View style={styles.menuIconContainer}>
+            <Text style={styles.menuIcon}>🛒</Text>
+          </View>
+          <View style={styles.menuContent}>
+            <Text style={styles.menuLabel}>Meus Pedidos</Text>
+            <Text style={styles.menuDescription}>Histórico de compras</Text>
+          </View>
+          <Text style={styles.menuArrow}>›</Text>
+        </Pressable>
+
+        <Pressable style={styles.menuItem}>
+          <View style={styles.menuIconContainer}>
+            <Text style={styles.menuIcon}>❤️</Text>
+          </View>
+          <View style={styles.menuContent}>
+            <Text style={styles.menuLabel}>Favoritos</Text>
+            <Text style={styles.menuDescription}>Produtos salvos</Text>
+          </View>
+          <Text style={styles.menuArrow}>›</Text>
+        </Pressable>
+
+        <Pressable style={styles.menuItem}>
+          <View style={styles.menuIconContainer}>
+            <Text style={styles.menuIcon}>📥</Text>
+          </View>
+          <View style={styles.menuContent}>
+            <Text style={styles.menuLabel}>Meus Downloads</Text>
+            <Text style={styles.menuDescription}>E-books e produtos digitais</Text>
+          </View>
+          <Text style={styles.menuArrow}>›</Text>
+        </Pressable>
+      </View>
+
+      {/* Settings Section */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Configurações</Text>
+        
+        <Pressable style={styles.menuItem}>
+          <View style={styles.menuIconContainer}>
+            <Text style={styles.menuIcon}>🔔</Text>
+          </View>
+          <View style={styles.menuContent}>
+            <Text style={styles.menuLabel}>Notificações</Text>
+            <Text style={styles.menuDescription}>Gerencie alertas e promoções</Text>
+          </View>
+          <Text style={styles.menuArrow}>›</Text>
+        </Pressable>
+
+        <Pressable style={styles.menuItem}>
+          <View style={styles.menuIconContainer}>
+            <Text style={styles.menuIcon}>📋</Text>
+          </View>
+          <View style={styles.menuContent}>
+            <Text style={styles.menuLabel}>Termos e Privacidade</Text>
+            <Text style={styles.menuDescription}>Política de privacidade</Text>
+          </View>
+          <Text style={styles.menuArrow}>›</Text>
+        </Pressable>
+      </View>
+
+      {/* Auth Section */}
+      <View style={styles.authSection}>
+        <Pressable style={styles.authButton}>
+          <Text style={styles.authButtonText}>Entrar / Cadastrar</Text>
+        </Pressable>
+        
+        <Pressable style={styles.logoutButton}>
+          <Text style={styles.logoutText}>Sair</Text>
+        </Pressable>
+      </View>
+
+      <View style={styles.footer} />
+    </ScrollView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+  header: {
+    alignItems: 'center',
+    paddingVertical: 32,
+    paddingHorizontal: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+  },
+  avatar: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: COLORS.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16,
+  },
+  avatarText: {
+    fontSize: 40,
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: '700',
+    color: COLORS.foreground,
+    marginBottom: 4,
+  },
+  subtitle: {
+    fontSize: 13,
+    color: COLORS.muted,
+    textAlign: 'center',
+  },
+  section: {
+    marginTop: 20,
+    paddingHorizontal: 16,
+  },
+  sectionTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: COLORS.foreground,
+    marginBottom: 12,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  menuItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.card,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 14,
+    marginBottom: 8,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  menuIconContainer: {
+    width: 44,
+    height: 44,
+    borderRadius: 10,
+    backgroundColor: COLORS.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+  menuIcon: {
+    fontSize: 22,
+  },
+  menuContent: {
+    flex: 1,
+  },
+  menuLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.foreground,
+    marginBottom: 2,
+  },
+  menuDescription: {
+    fontSize: 12,
+    color: COLORS.muted,
+  },
+  menuArrow: {
+    fontSize: 20,
+    color: COLORS.muted,
+  },
+  authSection: {
+    marginTop: 32,
+    paddingHorizontal: 16,
+    marginBottom: 24,
+  },
+  authButton: {
+    backgroundColor: COLORS.primary,
+    borderRadius: 10,
+    paddingVertical: 14,
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  authButtonText: {
+    color: '#ffffff',
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  logoutButton: {
+    backgroundColor: COLORS.card,
+    borderRadius: 10,
+    paddingVertical: 12,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: COLORS.accent,
+  },
+  logoutText: {
+    color: COLORS.accent,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  footer: {
+    height: 20,
+  },
+});
