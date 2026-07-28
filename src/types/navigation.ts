@@ -20,7 +20,7 @@ export type HomeStackParamList = {
 };
 
 export type ProductsStackParamList = {
-  Products: { categoryId?: number; search?: string } | undefined;
+  Products: { categoryId?: number; search?: string; tab?: 'digital' | 'physical' } | undefined;
   ProductDetail: { productId: number };
 };
 

@@ -1,6 +1,9 @@
-import { useState } from 'react';
 import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useCart } from '../hooks/useCart';
+import { CartStackParamList } from '../types/navigation';
+
+type Props = NativeStackScreenProps<CartStackParamList, 'Cart'>;
 
 const COLORS = {
   background: '#f8f9fa',
@@ -14,7 +17,7 @@ const COLORS = {
   border: '#e5e7eb',
 };
 
-export const CartScreen = () => {
+export const CartScreen = ({ navigation }: Props) => {
   const items = useCart((state) => state.items);
   const updateQuantity = useCart((state) => state.updateQuantity);
   const removeItem = useCart((state) => state.removeItem);
@@ -146,7 +149,7 @@ export const CartScreen = () => {
           <Text style={styles.totalValue}>{formatPrice(totalPrice)}</Text>
         </View>
 
-        <Pressable style={styles.checkoutButton}>
+        <Pressable style={styles.checkoutButton} onPress={() => navigation.navigate('Checkout')}>
           <Text style={styles.checkoutText}>
             Ir para Checkout
           </Text>
