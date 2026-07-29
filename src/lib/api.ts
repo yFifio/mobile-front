@@ -66,7 +66,92 @@ const fetchWithTimeout = async (url: string, init?: RequestInit) => {
   return Promise.race([fetchPromise, timeoutRequest(url)]);
 };
 
-const tryRequest = async (endpoint: string, init?: RequestInit) => {
+const resolveBaseUrl = () => apiBaseCandidates[0];
+
+const resolveApiOrigin = (baseUrl?: string | null) => {
+  const base = baseUrl || resolveBaseUrl();
+  if (!base) return null;
+
+  try {
+    const parsed = new URL(base);
+    return parsed.origin;
+  } catch {
+    return null;
+  }
+};
+
+const isLoopbackAbsoluteUrl = (value: string) => {
+  try {
+    const parsed = new URL(value);
+    return parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1' || parsed.hostname === '10.0.2.2';
+  } catch {
+    return false;
+  }
+};
+
+const rebaseAbsoluteUrl = (value: string, baseUrl?: string) => {
+  const origin = resolveApiOrigin(baseUrl);
+  if (!origin) return value;
+
+  try {
+    const parsed = new URL(value);
+    return `${origin}${parsed.pathname}${parsed.search}${parsed.hash}`;
+  } catch {
+    return value;
+  }
+};
+
+const absolutizeImageUrl = (value: unknown, baseUrl?: string): unknown => {
+  if (typeof value !== 'string' || !value) return value;
+  if (value.startsWith('data:')) {
+    return value;
+  }
+
+  if (value.startsWith('http://') || value.startsWith('https://')) {
+    if (isLoopbackAbsoluteUrl(value)) {
+      return rebaseAbsoluteUrl(value, baseUrl);
+    }
+    return value;
+  }
+
+  if (value.startsWith('/uploads/')) {
+    const origin = resolveApiOrigin(baseUrl);
+    if (!origin) return value;
+    return `${origin}${value}`;
+  }
+
+  const base = baseUrl || resolveBaseUrl();
+  if (!base) return value;
+  return `${base}${value.startsWith('/') ? value : `/${value}`}`;
+};
+
+const normalizePayloadImageUrl = <T>(payload: T, baseUrl?: string): T => {
+  if (!payload || typeof payload !== 'object') return payload;
+
+  if (Array.isArray(payload)) {
+    return payload.map((item) => normalizePayloadImageUrl(item, baseUrl)) as T;
+  }
+
+  const obj = payload as Record<string, unknown>;
+  const cloned: Record<string, unknown> = { ...obj };
+
+  if ('image_url' in cloned) {
+    cloned.image_url = absolutizeImageUrl(cloned.image_url, baseUrl);
+  }
+
+  if (Array.isArray(cloned.data)) {
+    cloned.data = cloned.data.map((entry) => normalizePayloadImageUrl(entry, baseUrl));
+  }
+
+  return cloned as T;
+};
+
+type RequestResult<T> = {
+  payload: T;
+  baseUrl: string;
+};
+
+const tryRequest = async <T = unknown>(endpoint: string, init?: RequestInit): Promise<RequestResult<T>> => {
   const networkErrors: string[] = [];
 
   for (const baseUrl of apiBaseCandidates) {
@@ -82,12 +167,15 @@ const tryRequest = async (endpoint: string, init?: RequestInit) => {
     // O servidor respondeu (qualquer status) → não tenta outros candidatos
     if (!response.ok) {
       const payload = await parseResponseBody(response).catch(
-        () => ({} as { error?: string; message?: string }),
+        () => ({} as { error?: string; message?: string; details?: string }),
       );
-      throw new Error(payload?.error || payload?.message || `Erro API: ${response.status}`);
+      const errorMsg = payload?.error || payload?.message || payload?.details || `Erro API: ${response.status}`;
+      console.error(`[API ERROR] ${response.status} ${endpoint}:`, errorMsg);
+      throw new Error(errorMsg);
     }
 
-    return parseResponseBody(response);
+    const payload = await parseResponseBody(response) as T;
+    return { payload, baseUrl };
   }
 
   // Todos os candidatos falharam por problemas de rede/timeout
@@ -99,9 +187,15 @@ const tryRequest = async (endpoint: string, init?: RequestInit) => {
 };
 
 export const api = {
-  getHealth: async () => tryRequest('/health'),
-  listProducts: async () => tryRequest('/products') as Promise<ProductListResponse>,
-  getProduct: async (id: number) => tryRequest(`/products/${id}`) as Promise<ProductItem>,
+  getHealth: async () => (await tryRequest('/health')).payload,
+  listProducts: async () => {
+    const { payload, baseUrl } = await tryRequest<ProductListResponse>('/products');
+    return normalizePayloadImageUrl(payload, baseUrl);
+  },
+  getProduct: async (id: number) => {
+    const { payload, baseUrl } = await tryRequest<ProductItem>(`/products/${id}`);
+    return normalizePayloadImageUrl(payload, baseUrl);
+  },
 };
 
 // ─── Utilitário genérico (equivalente ao apiRequest do web) ──────────────────
@@ -118,15 +212,20 @@ export const apiRequest = async <T = unknown>(
   endpoint: string,
   options: RequestInit = {},
 ): Promise<T> => {
+  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
   const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
     ...(options.headers as Record<string, string>),
   };
+
+  if (!isFormData) {
+    headers['Content-Type'] = 'application/json';
+  }
 
   if (_authToken) {
     headers['Authorization'] = `Bearer ${_authToken}`;
   }
 
-  return tryRequest(endpoint, { ...options, headers }) as Promise<T>;
+  const { payload, baseUrl } = await tryRequest<T>(endpoint, { ...options, headers });
+  return normalizePayloadImageUrl(payload, baseUrl);
 };
 

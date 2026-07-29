@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -12,6 +13,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AdminStackParamList } from '../types/navigation';
@@ -36,6 +38,18 @@ const C = {
   primary: '#d946ef',
 };
 
+const toRelativeUploadPath = (value: string | null): string | null => {
+  if (!value) return null;
+
+  const marker = '/uploads/';
+  const markerIndex = value.indexOf(marker);
+  if (markerIndex >= 0) {
+    return value.slice(markerIndex);
+  }
+
+  return value;
+};
+
 export const ProductFormScreen = ({ route, navigation }: Props) => {
   const productId = route.params?.productId;
   const isEdit = useMemo(() => Boolean(productId), [productId]);
@@ -52,6 +66,7 @@ export const ProductFormScreen = ({ route, navigation }: Props) => {
   const [categoryId, setCategoryId] = useState<string>('');
   const [bookCategory, setBookCategory] = useState('');
   const [imageUrl, setImageUrl] = useState('');
+  const [imageUri, setImageUri] = useState<string | null>(null);
   const [ageRange, setAgeRange] = useState('');
   const [discountPercent, setDiscountPercent] = useState('0');
   const [isActive, setIsActive] = useState(true);
@@ -83,6 +98,7 @@ export const ProductFormScreen = ({ route, navigation }: Props) => {
         setCategoryId(data.categoryId ? String(data.categoryId) : '');
         setBookCategory(data.book_category || '');
         setImageUrl(data.image_url || '');
+        setImageUri(data.image_url || null);
         setAgeRange(data.age_range || '');
         setDiscountPercent(String(Number(data.discount_percent || 0)));
         setIsActive(data.is_active !== false);
@@ -102,6 +118,51 @@ export const ProductFormScreen = ({ route, navigation }: Props) => {
       mounted = false;
     };
   }, [productId]);
+
+  const pickImage = async () => {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      Alert.alert('Permissão necessária', 'Permita o acesso à galeria para enviar a imagem.');
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      quality: 0.8,
+      allowsEditing: true,
+    });
+
+    if (!result.canceled && result.assets[0]?.uri) {
+      setImageUri(result.assets[0].uri);
+      setImageUrl('');
+    }
+  };
+
+  const uploadImageIfNeeded = async (): Promise<string | null> => {
+    if (!imageUri) return imageUrl.trim() || null;
+
+    if (imageUri.startsWith('http://') || imageUri.startsWith('https://')) {
+      return imageUri;
+    }
+
+    const extension = imageUri.split('.').pop()?.toLowerCase() || 'jpg';
+    const mimeType = extension === 'png' ? 'image/png' : extension === 'webp' ? 'image/webp' : 'image/jpeg';
+    const filename = `product-${Date.now()}.${extension}`;
+
+    const formData = new FormData();
+    formData.append('image', {
+      uri: imageUri,
+      name: filename,
+      type: mimeType,
+    } as any);
+
+    const uploadRes = await apiRequest<{ image_url: string }>('/uploads/products', {
+      method: 'POST',
+      body: formData,
+    });
+
+    return toRelativeUploadPath(uploadRes.image_url);
+  };
 
   const submit = async () => {
     const normalizedName = name.trim();
@@ -126,14 +187,18 @@ export const ProductFormScreen = ({ route, navigation }: Props) => {
     setSaving(true);
 
     try {
+      const categoryIdNum = categoryId ? Number(categoryId) : null;
+      const uploadedImageUrl = toRelativeUploadPath(await uploadImageIfNeeded());
       const payload = {
         name: normalizedName,
         description: description.trim() || null,
         price: numericPrice,
         category: categoryType,
-        categoryId: categoryId ? Number(categoryId) : null,
+        ...(categoryIdNum && categoryIdNum > 0 ? { categoryId: categoryIdNum } : {}),
         book_category: bookCategory.trim() || null,
-        image_url: imageUrl.trim() || null,
+        image_url: uploadedImageUrl,
+        pdf_url: null,
+        pdf_file_name: null,
         age_range: ageRange.trim() || null,
         discount_percent: numericDiscount,
         is_active: isActive,
@@ -153,9 +218,17 @@ export const ProductFormScreen = ({ route, navigation }: Props) => {
       }
 
       Alert.alert('Sucesso', isEdit ? 'Produto atualizado.' : 'Produto criado.');
-      navigation.goBack();
+      // Força o parent screen a recarregar antes de voltar
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (navigation.getParent() as any)?.setParams({ refreshTimestamp: Date.now() });
+      // Pequeno delay para garantir que a mudança de params foi registrada
+      setTimeout(() => {
+        navigation.goBack();
+      }, 100);
     } catch (error) {
-      Alert.alert('Erro', error instanceof Error ? error.message : 'Falha ao salvar produto.');
+      const errorMsg = error instanceof Error ? error.message : 'Falha ao salvar produto.';
+      console.error('[ProductFormScreen] Save error:', errorMsg);
+      Alert.alert('Erro ao salvar', errorMsg);
     } finally {
       setSaving(false);
     }
@@ -224,15 +297,11 @@ export const ProductFormScreen = ({ route, navigation }: Props) => {
               <Text style={styles.label}>Categoria do Livro</Text>
               <TextInput style={styles.input} value={bookCategory} onChangeText={setBookCategory} placeholder="Ex: Educação Infantil" placeholderTextColor={C.muted} />
 
-              <Text style={styles.label}>URL da Imagem</Text>
-              <TextInput
-                style={styles.input}
-                value={imageUrl}
-                onChangeText={setImageUrl}
-                placeholder="https://..."
-                placeholderTextColor={C.muted}
-                autoCapitalize="none"
-              />
+              <Text style={styles.label}>Imagem do Produto</Text>
+              <Pressable style={styles.uploadBtn} onPress={pickImage}>
+                <Text style={styles.uploadBtnText}>{imageUri ? 'Trocar Imagem' : 'Selecionar Imagem'}</Text>
+              </Pressable>
+              {imageUri ? <Image source={{ uri: imageUri }} style={styles.previewImage} /> : null}
 
               <Text style={styles.label}>Faixa Etária</Text>
               <TextInput style={styles.input} value={ageRange} onChangeText={setAgeRange} placeholder="Ex: 4-8 anos" placeholderTextColor={C.muted} />
@@ -311,6 +380,22 @@ const styles = StyleSheet.create({
   },
   typeBtnText: { color: C.muted, fontWeight: '700', fontSize: 13 },
   typeBtnTextActive: { color: C.primary },
+  uploadBtn: {
+    borderWidth: 1,
+    borderColor: C.border,
+    borderRadius: 8,
+    paddingVertical: 10,
+    alignItems: 'center',
+    backgroundColor: '#252540',
+    marginBottom: 6,
+  },
+  uploadBtnText: { color: C.text, fontWeight: '700', fontSize: 13 },
+  previewImage: {
+    width: '100%',
+    height: 180,
+    borderRadius: 8,
+    marginBottom: 6,
+  },
   switchRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
