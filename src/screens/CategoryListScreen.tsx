@@ -125,7 +125,7 @@ export const CategoryListScreen = ({ navigation }: Props) => {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.bg },
-  container: { flex: 1, backgroundColor: C.bg, paddingHorizontal: 16, paddingTop: 0, paddingBottom: 16 },
+  container: { flex: 1, backgroundColor: C.bg, paddingHorizontal: 8, paddingTop: 0, paddingBottom: 8 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   title: { color: C.text, fontSize: 24, fontWeight: '800' },
@@ -133,18 +133,18 @@ const styles = StyleSheet.create({
   addBtn: {
     backgroundColor: C.primary,
     borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingHorizontal: 6,
+    paddingVertical: 6,
   },
   addBtnText: { color: '#fff', fontWeight: '800' },
-  list: { paddingTop: 8, gap: 10 },
+  list: { paddingTop: 0, gap: 4 },
   empty: { color: C.muted, textAlign: 'center', marginTop: 30 },
   card: {
     backgroundColor: C.surface,
     borderWidth: 1,
     borderColor: C.border,
     borderRadius: 12,
-    padding: 12,
+    padding: 4,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
   cardContent: { flex: 1, paddingRight: 10 },
   name: { color: C.text, fontSize: 15, fontWeight: '700' },
   id: { color: C.muted, fontSize: 11, marginTop: 2 },
-  actions: { flexDirection: 'row', gap: 8 },
+  actions: { flexDirection: 'row', gap: 3 },
   editBtn: {
     borderWidth: 1,
     borderColor: C.border,

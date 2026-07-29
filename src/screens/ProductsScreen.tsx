@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: 8,
     paddingVertical: 8,
   },
   headerTitle: { fontSize: 22, fontWeight: '800', color: C.text },
@@ -287,10 +287,10 @@ const styles = StyleSheet.create({
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginHorizontal: 16,
-    marginBottom: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    marginHorizontal: 8,
+    marginBottom: 2,
+    paddingHorizontal: 6,
+    paddingVertical: 6,
     backgroundColor: C.surface,
     borderRadius: 10,
     borderWidth: 1,
@@ -303,8 +303,8 @@ const styles = StyleSheet.create({
   // Tabs
   tabs: {
     flexDirection: 'row',
-    marginHorizontal: 16,
-    marginBottom: 8,
+    marginHorizontal: 8,
+    marginBottom: 2,
     backgroundColor: C.surface,
     borderRadius: 10,
     padding: 4,
@@ -318,9 +318,9 @@ const styles = StyleSheet.create({
 
   // Chips
   chipScroll: { maxHeight: 44 },
-  chipContent: { paddingHorizontal: 16, gap: 8, alignItems: 'center' },
+  chipContent: { paddingHorizontal: 8, gap: 3, alignItems: 'center' },
   chip: {
-    paddingHorizontal: 14,
+    paddingHorizontal: 6,
     paddingVertical: 6,
     backgroundColor: C.surface,
     borderRadius: 20,
@@ -332,21 +332,21 @@ const styles = StyleSheet.create({
   chipTextActive: { color: '#fff', fontWeight: '600' },
 
   // Error
-  errorBox: { alignItems: 'center', padding: 16 },
+  errorBox: { alignItems: 'center', padding: 4 },
   errorText: { color: C.danger, fontSize: 13, textAlign: 'center' },
-  retryBtn: { marginTop: 8, paddingHorizontal: 20, paddingVertical: 8, backgroundColor: C.surface, borderRadius: 8 },
+  retryBtn: { marginTop: 2, paddingHorizontal: 10, paddingVertical: 8, backgroundColor: C.surface, borderRadius: 8 },
   retryText: { color: C.primary, fontWeight: '600' },
 
   // Center states
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4 },
   loadingText: { color: C.muted, fontSize: 14 },
   emptyEmoji: { fontSize: 48 },
   emptyTitle: { color: C.text, fontSize: 16, fontWeight: '700' },
   emptySub: { color: C.muted, fontSize: 13 },
 
   // Product grid
-  listContent: { paddingHorizontal: 8, paddingTop: 8, paddingBottom: 20 },
-  row: { justifyContent: 'space-between', marginBottom: 10, paddingHorizontal: 8 },
+  listContent: { paddingHorizontal: 8, paddingTop: 0, paddingBottom: 20 },
+  row: { justifyContent: 'space-between', marginBottom: 4, paddingHorizontal: 8 },
   productWrapper: { width: '48%' },
   productCard: {
     backgroundColor: C.card,
@@ -386,13 +386,13 @@ const styles = StyleSheet.create({
   productInfo: { padding: 10 },
   productName: { fontSize: 12, fontWeight: '600', color: C.text, lineHeight: 16 },
   bookCategory: { fontSize: 10, color: C.muted, marginTop: 2 },
-  priceRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
+  priceRow: { flexDirection: 'row', alignItems: 'center', gap: 2, marginTop: 6 },
   finalPrice: { fontSize: 13, fontWeight: '700', color: C.primary },
   originalPrice: { fontSize: 11, color: C.muted, textDecorationLine: 'line-through' },
   addBtn: {
     backgroundColor: C.primary,
     marginHorizontal: 10,
-    marginBottom: 10,
+    marginBottom: 4,
     paddingVertical: 8,
     borderRadius: 8,
     alignItems: 'center',
