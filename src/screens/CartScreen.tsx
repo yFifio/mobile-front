@@ -1,4 +1,5 @@
 import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useCart } from '../hooks/useCart';
 import { CartStackParamList } from '../types/navigation';
@@ -36,7 +37,7 @@ export const CartScreen = ({ navigation }: Props) => {
 
   if (items.length === 0) {
     return (
-      <View style={styles.container}>
+      <SafeAreaView style={styles.container}>
         <View style={styles.emptyContainer}>
           <Text style={styles.emptyIcon}>🛒</Text>
           <Text style={styles.emptyTitle}>Seu carrinho está vazio</Text>
@@ -44,12 +45,12 @@ export const CartScreen = ({ navigation }: Props) => {
             Adicione produtos para começar suas compras
           </Text>
         </View>
-      </View>
+      </SafeAreaView>
     );
   }
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Seu Carrinho</Text>
@@ -162,7 +163,7 @@ export const CartScreen = ({ navigation }: Props) => {
           <Text style={styles.clearText}>Limpar Carrinho</Text>
         </Pressable>
       </View>
-    </View>
+    </SafeAreaView>
   );
 };
 

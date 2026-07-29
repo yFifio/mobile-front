@@ -1,4 +1,5 @@
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { AppTabParamList } from '../types/navigation';
@@ -73,6 +74,7 @@ export const ProfileScreen = () => {
   };
 
   return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.background }}>
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       {/* Header Section */}
       <View style={styles.header}>
@@ -190,6 +192,7 @@ export const ProfileScreen = () => {
 
       <View style={styles.footer} />
     </ScrollView>
+    </SafeAreaView>
   );
 };
 
