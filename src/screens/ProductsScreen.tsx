@@ -274,19 +274,20 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 10,
+    paddingBottom: 6,
   },
   headerTitle: { fontSize: 22, fontWeight: '800', color: C.text },
-  headerSub: { fontSize: 12, color: C.muted, marginTop: 6 },
+  headerSub: { fontSize: 12, color: C.muted, marginTop: 4 },
 
   // Search
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginHorizontal: 8,
-    marginBottom: 6,
+    marginHorizontal: 16,
+    marginBottom: 8,
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 8,
     backgroundColor: C.surface,
     borderRadius: 10,
     borderWidth: 1,
@@ -299,23 +300,24 @@ const styles = StyleSheet.create({
   // Tabs
   tabs: {
     flexDirection: 'row',
-    marginHorizontal: 8,
-    marginBottom: 6,
+    marginHorizontal: 16,
+    marginBottom: 8,
     backgroundColor: C.surface,
     borderRadius: 10,
-    padding: 12,
+    padding: 8,
     borderWidth: 1,
     borderColor: C.border,
+    gap: 8,
   },
-  tab: { flex: 1, paddingVertical: 9, alignItems: 'center', borderRadius: 8 },
+  tab: { flex: 1, paddingVertical: 8, alignItems: 'center', borderRadius: 8 },
   tabContent: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   tabActive: { backgroundColor: C.primary },
   tabText: { fontSize: 13, fontWeight: '600', color: C.muted },
   tabTextActive: { color: '#fff' },
 
   // Chips
-  chipScroll: { minHeight: 44 },
-  chipContent: { paddingHorizontal: 16, gap: 8, alignItems: 'center', paddingVertical: 2 },
+  chipScroll: { marginBottom: 4 },
+  chipContent: { paddingHorizontal: 16, gap: 8, alignItems: 'center', paddingVertical: 8 },
   chip: {
     paddingHorizontal: 12,
     minHeight: 36,
@@ -344,7 +346,7 @@ const styles = StyleSheet.create({
   emptySub: { color: C.muted, fontSize: 13 },
 
   // Product grid
-  listContent: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 20, gap: 10 },
+  listContent: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 20, gap: 10 },
   row: { justifyContent: 'space-between', marginBottom: 0 },
   productWrapper: { width: '48%' },
   productCard: {
