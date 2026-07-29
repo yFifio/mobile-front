@@ -274,13 +274,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 8,
-    paddingTop: 0,
-    paddingBottom: 8,
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    paddingBottom: 16,
   },
   headerTitle: { fontSize: 22, fontWeight: '800', color: C.text },
-  headerSubtitle: { fontSize: 12, color: C.muted, marginTop: 2 },
-  cartBtn: { position: 'relative', padding: 4 },
+  headerSubtitle: { fontSize: 12, color: C.muted, marginTop: 6 },
+  cartBtn: { position: 'relative', padding: 12 },
   cartEmoji: { fontSize: 28 },
   cartBadge: {
     position: 'absolute',
@@ -301,8 +301,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginHorizontal: 8,
-    marginVertical: 4,
-    paddingHorizontal: 6,
+    marginVertical: 10,
+    paddingHorizontal: 12,
     paddingVertical: 11,
     backgroundColor: C.surface,
     borderRadius: 10,
@@ -313,37 +313,37 @@ const styles = StyleSheet.create({
   searchPlaceholder: { color: C.muted, fontSize: 14 },
 
   // Banners
-  banners: { flexDirection: 'row', paddingHorizontal: 8, gap: 4, marginBottom: 4 },
+  banners: { flexDirection: 'row', paddingHorizontal: 16, gap: 10, marginBottom: 10 },
   banner: {
     flex: 1,
     borderRadius: 14,
     borderWidth: 1,
-    padding: 4,
+    padding: 12,
     alignItems: 'center',
     minHeight: 110,
     justifyContent: 'center',
   },
   bannerEmoji: { fontSize: 30, marginBottom: 6 },
   bannerTitle: { fontSize: 14, fontWeight: '700', color: C.text },
-  bannerCount: { fontSize: 11, color: C.muted, marginTop: 2 },
+  bannerCount: { fontSize: 11, color: C.muted, marginTop: 6 },
 
   // Sections
-  section: { paddingHorizontal: 8, marginTop: 4 },
+  section: { paddingHorizontal: 16, marginTop: 10 },
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 4,
+    marginBottom: 10,
   },
   sectionTitle: { fontSize: 17, fontWeight: '700', color: C.text },
   seeAll: { fontSize: 13, color: C.primary, fontWeight: '600' },
-  hList: { gap: 4 },
+  hList: { gap: 10 },
 
   // Chips de categoria
-  chipRow: { flexDirection: 'row', gap: 3 },
+  chipRow: { flexDirection: 'row', gap: 8 },
   chip: {
-    paddingHorizontal: 6,
-    paddingVertical: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
     backgroundColor: C.surface,
     borderRadius: 20,
     borderWidth: 1,
@@ -352,7 +352,7 @@ const styles = StyleSheet.create({
   chipText: { color: C.text, fontSize: 13 },
 
   // Loader
-  loader: { alignItems: 'center', paddingVertical: 40, gap: 4 },
+  loader: { alignItems: 'center', paddingVertical: 40, gap: 10 },
   loaderText: { color: C.muted, fontSize: 14 },
 
   // Cards
@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
     left: 8,
     backgroundColor: C.danger,
     borderRadius: 6,
-    paddingHorizontal: 6,
+    paddingHorizontal: 12,
     paddingVertical: 2,
   },
   discountText: { color: '#fff', fontSize: 10, fontWeight: '700' },
@@ -395,7 +395,7 @@ const styles = StyleSheet.create({
   featuredBadgeText: { fontSize: 10 },
   cardBody: { padding: 10 },
   cardName: { fontSize: 12, fontWeight: '600', color: C.text, lineHeight: 16 },
-  cardPriceRow: { flexDirection: 'row', alignItems: 'center', gap: 2, marginTop: 6 },
+  cardPriceRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
   cardPrice: { fontSize: 13, fontWeight: '700', color: C.primary },
   cardOriginalPrice: {
     fontSize: 11,
@@ -406,10 +406,10 @@ const styles = StyleSheet.create({
   // CTA
   cta: {
     marginHorizontal: 8,
-    marginTop: 4,
+    marginTop: 10,
     backgroundColor: C.primary,
     borderRadius: 12,
-    paddingVertical: 7,
+    paddingVertical: 12,
     alignItems: 'center',
   },
   ctaText: { color: '#fff', fontWeight: '700', fontSize: 15 },

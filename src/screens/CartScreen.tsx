@@ -173,9 +173,9 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   header: {
-    paddingHorizontal: 8,
-    paddingTop: 0,
-    paddingBottom: 8,
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    paddingBottom: 16,
   },
   headerTitle: {
     fontSize: 24,
@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
   headerSubtitle: {
     fontSize: 12,
     color: COLORS.muted,
-    marginTop: 2,
+    marginTop: 6,
   },
   emptyContainer: {
     flex: 1,
@@ -195,13 +195,13 @@ const styles = StyleSheet.create({
   },
   emptyIcon: {
     fontSize: 48,
-    marginBottom: 2,
+    marginBottom: 6,
   },
   emptyTitle: {
     fontSize: 20,
     fontWeight: '700',
     color: COLORS.foreground,
-    marginBottom: 2,
+    marginBottom: 6,
   },
   emptyText: {
     fontSize: 14,
@@ -209,8 +209,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   listContent: {
-    paddingHorizontal: 8,
-    paddingTop: 0,
+    paddingHorizontal: 16,
+    paddingTop: 8,
   },
   cartItem: {
     flexDirection: 'row',
@@ -218,15 +218,15 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 1,
     borderColor: COLORS.border,
-    padding: 4,
-    marginBottom: 2,
+    padding: 12,
+    marginBottom: 6,
     alignItems: 'flex-start',
   },
   itemImage: {
     width: 80,
     height: 80,
     borderRadius: 8,
-    marginRight: 4,
+    marginRight: 10,
     backgroundColor: '#f0f0f0',
   },
   placeholderImage: {
@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#f0f0f0',
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 4,
+    marginRight: 10,
   },
   placeholderText: {
     fontSize: 28,
@@ -254,8 +254,8 @@ const styles = StyleSheet.create({
   priceRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
-    marginBottom: 2,
+    gap: 8,
+    marginBottom: 6,
   },
   itemPrice: {
     fontSize: 14,
@@ -276,13 +276,13 @@ const styles = StyleSheet.create({
   quantityControl: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
+    gap: 8,
   },
   quantityButton: {
     borderWidth: 1,
     borderColor: COLORS.border,
     borderRadius: 6,
-    paddingHorizontal: 8,
+    paddingHorizontal: 16,
     paddingVertical: 4,
     minWidth: 32,
     alignItems: 'center',
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   removeButton: {
-    padding: 4,
+    padding: 12,
   },
   removeIcon: {
     fontSize: 16,
@@ -309,7 +309,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.card,
     borderTopWidth: 1,
     borderTopColor: COLORS.border,
-    padding: 4,
+    padding: 12,
   },
   summaryRow: {
     flexDirection: 'row',
@@ -333,7 +333,7 @@ const styles = StyleSheet.create({
   totalRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 2,
+    marginBottom: 6,
   },
   totalLabel: {
     fontSize: 16,
@@ -348,9 +348,9 @@ const styles = StyleSheet.create({
   checkoutButton: {
     backgroundColor: COLORS.primary,
     borderRadius: 8,
-    paddingVertical: 7,
+    paddingVertical: 12,
     alignItems: 'center',
-    marginBottom: 2,
+    marginBottom: 6,
   },
   checkoutText: {
     fontSize: 15,
@@ -361,7 +361,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: COLORS.accent,
     borderRadius: 8,
-    paddingVertical: 6,
+    paddingVertical: 10,
     alignItems: 'center',
   },
   clearText: {

@@ -151,22 +151,22 @@ export const AdminDashboardScreen = ({ navigation }: Props) => {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.bg },
-  container: { flexGrow: 1, backgroundColor: C.bg, paddingHorizontal: 8, paddingTop: 0, paddingBottom: 8 },
+  container: { flexGrow: 1, backgroundColor: C.bg, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16 },
   centerBlock: { flex: 1, justifyContent: 'center' },
   title: { color: C.text, fontSize: 26, fontWeight: '800', textAlign: 'center' },
-  subtitle: { color: C.muted, fontSize: 13, marginTop: 2, marginBottom: 4, textAlign: 'center' },
-  loaderWrap: { paddingVertical: 8, alignItems: 'center', justifyContent: 'center' },
-  cardsWrap: { gap: 4, alignSelf: 'stretch' },
+  subtitle: { color: C.muted, fontSize: 13, marginTop: 6, marginBottom: 10, textAlign: 'center' },
+  loaderWrap: { paddingVertical: 14, alignItems: 'center', justifyContent: 'center' },
+  cardsWrap: { gap: 10, alignSelf: 'stretch' },
   card: {
     backgroundColor: C.surface,
     borderWidth: 1,
     borderColor: C.border,
     borderRadius: 12,
-    padding: 6,
+    padding: 14,
   },
-  cardLabel: { color: C.muted, fontSize: 12, marginBottom: 2 },
+  cardLabel: { color: C.muted, fontSize: 12, marginBottom: 6 },
   cardValue: { color: C.text, fontSize: 28, fontWeight: '800' },
-  actionsWrap: { marginTop: 4, alignSelf: 'stretch' },
+  actionsWrap: { marginTop: 10, alignSelf: 'stretch' },
   primaryBtn: {
     backgroundColor: C.primary,
     borderRadius: 10,
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
   },
   primaryBtnText: { color: '#fff', fontWeight: '800', fontSize: 15 },
   secondaryBtn: {
-    marginTop: 2,
+    marginTop: 6,
     borderWidth: 1,
     borderColor: C.border,
     backgroundColor: '#252540',
