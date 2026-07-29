@@ -119,10 +119,15 @@ export const ProductsScreen = ({ route }: Props) => {
 
           {/* Info */}
           <View style={styles.productInfo}>
-            <Text style={styles.productName} numberOfLines={2}>{item.name}</Text>
-            {item.book_category ? (
-              <Text style={styles.bookCategory} numberOfLines={1}>{item.book_category}</Text>
-            ) : null}
+            <View style={styles.productTop}>
+              <Text style={styles.productName} numberOfLines={2}>{item.name}</Text>
+              <Text
+                style={[styles.bookCategory, !item.book_category && styles.bookCategoryHidden]}
+                numberOfLines={1}
+              >
+                {item.book_category || 'Categoria'}
+              </Text>
+            </View>
             <View style={styles.priceRow}>
               <Text style={styles.finalPrice}>{BRL.format(finalPrice)}</Text>
               {discount > 0 ? (
@@ -199,29 +204,30 @@ export const ProductsScreen = ({ route }: Props) => {
 
         {/* Filtro de categoria de livro */}
         {bookCategories.length > 0 ? (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.chipScroll}
-            contentContainerStyle={styles.chipContent}
-          >
-            {['all', ...bookCategories].map((cat) => (
-              <Pressable
-                key={cat}
-                style={[styles.chip, selectedCategory === cat && styles.chipActive]}
-                onPress={() => setSelectedCategory(cat)}
-              >
-                <Text
-                  allowFontScaling={false}
-                  numberOfLines={1}
-                  ellipsizeMode="tail"
-                  style={[styles.chipText, selectedCategory === cat && styles.chipTextActive]}
+          <View style={styles.chipRow}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.chipContent}
+            >
+              {['all', ...bookCategories].map((cat) => (
+                <Pressable
+                  key={cat}
+                  style={[styles.chip, selectedCategory === cat && styles.chipActive]}
+                  onPress={() => setSelectedCategory(cat)}
                 >
-                  {cat === 'all' ? 'Todas' : cat}
-                </Text>
-              </Pressable>
-            ))}
-          </ScrollView>
+                  <Text
+                    allowFontScaling={false}
+                    numberOfLines={1}
+                    ellipsizeMode="tail"
+                    style={[styles.chipText, selectedCategory === cat && styles.chipTextActive]}
+                  >
+                    {cat === 'all' ? 'Todas' : cat}
+                  </Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+          </View>
         ) : null}
 
         {/* Erro */}
@@ -316,12 +322,11 @@ const styles = StyleSheet.create({
   tabTextActive: { color: '#fff' },
 
   // Chips
-  chipScroll: { marginBottom: 4 },
-  chipContent: { paddingHorizontal: 16, gap: 8, alignItems: 'center', paddingVertical: 8 },
+  chipRow: { height: 48, marginBottom: 8, justifyContent: 'center' },
+  chipContent: { paddingHorizontal: 16, gap: 8, alignItems: 'center', flexGrow: 1 },
   chip: {
     paddingHorizontal: 12,
-    minHeight: 36,
-    paddingVertical: 8,
+    height: 36,
     backgroundColor: C.surface,
     borderRadius: 20,
     borderWidth: 1,
@@ -346,7 +351,7 @@ const styles = StyleSheet.create({
   emptySub: { color: C.muted, fontSize: 13 },
 
   // Product grid
-  listContent: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 20, gap: 10 },
+  listContent: { paddingHorizontal: 16, paddingTop: 0, paddingBottom: 24, gap: 12 },
   row: { justifyContent: 'space-between', marginBottom: 0 },
   productWrapper: { width: '48%' },
   productCard: {
@@ -356,7 +361,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: C.border,
     flexDirection: 'column',
-    minHeight: 300,
+    height: 300,
   },
   productImage: { width: '100%', height: 130 },
   productImagePlaceholder: {
@@ -385,10 +390,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
     paddingVertical: 2,
   },
-  productInfo: { padding: 10, flex: 1 },
-  productName: { fontSize: 12, fontWeight: '600', color: C.text, lineHeight: 16, minHeight: 32 },
+  productInfo: { padding: 10, height: 84, justifyContent: 'space-between' },
+  productTop: { minHeight: 34, justifyContent: 'flex-start' },
+  productName: { fontSize: 12, fontWeight: '600', color: C.text, lineHeight: 16, minHeight: 16 },
   bookCategory: { fontSize: 10, color: C.muted, marginTop: 4, minHeight: 14 },
-  priceRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 'auto', minHeight: 20 },
+  bookCategoryHidden: { opacity: 0 },
+  priceRow: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 20 },
   finalPrice: { fontSize: 13, fontWeight: '700', color: C.primary },
   originalPrice: { fontSize: 11, color: C.muted, textDecorationLine: 'line-through' },
   addBtn: {
