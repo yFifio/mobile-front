@@ -58,6 +58,7 @@ export const ProductFormScreen = ({ route, navigation }: Props) => {
   const [saving, setSaving] = useState(false);
 
   const [categories, setCategories] = useState<Category[]>([]);
+  const [showCategoryOptions, setShowCategoryOptions] = useState(false);
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -71,6 +72,12 @@ export const ProductFormScreen = ({ route, navigation }: Props) => {
   const [discountPercent, setDiscountPercent] = useState('0');
   const [isActive, setIsActive] = useState(true);
   const [isFeatured, setIsFeatured] = useState(false);
+
+  const selectedCategoryName = useMemo(() => {
+    const selectedId = Number(categoryId);
+    if (!selectedId) return '';
+    return categories.find((item) => item.id === selectedId)?.name || '';
+  }, [categories, categoryId]);
 
   useEffect(() => {
     let mounted = true;
@@ -284,15 +291,56 @@ export const ProductFormScreen = ({ route, navigation }: Props) => {
                 </Pressable>
               </View>
 
-              <Text style={styles.label}>Category ID</Text>
-              <TextInput
-                style={styles.input}
-                value={categoryId}
-                onChangeText={setCategoryId}
-                placeholder={categories.length ? `Ex: ${categories[0].id}` : 'ID da categoria'}
-                placeholderTextColor={C.muted}
-                keyboardType="numeric"
-              />
+              <Text style={styles.label}>Categoria</Text>
+              <Pressable
+                style={styles.selectTrigger}
+                onPress={() => setShowCategoryOptions((prev) => !prev)}
+              >
+                <Text
+                  style={[
+                    styles.selectTriggerText,
+                    !selectedCategoryName && styles.selectPlaceholder,
+                  ]}
+                  numberOfLines={1}
+                >
+                  {selectedCategoryName || 'Selecione uma categoria'}
+                </Text>
+                <Text style={styles.selectChevron}>{showCategoryOptions ? '▴' : '▾'}</Text>
+              </Pressable>
+
+              {showCategoryOptions && (
+                <View style={styles.optionsList}>
+                  <Pressable
+                    style={styles.optionRow}
+                    onPress={() => {
+                      setCategoryId('');
+                      setShowCategoryOptions(false);
+                    }}
+                  >
+                    <Text style={styles.optionText}>Sem categoria</Text>
+                  </Pressable>
+
+                  {categories.map((cat) => (
+                    <Pressable
+                      key={cat.id}
+                      style={styles.optionRow}
+                      onPress={() => {
+                        setCategoryId(String(cat.id));
+                        setShowCategoryOptions(false);
+                      }}
+                    >
+                      <Text
+                        style={[
+                          styles.optionText,
+                          String(cat.id) === categoryId && styles.optionTextActive,
+                        ]}
+                      >
+                        {cat.name}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+              )}
 
               <Text style={styles.label}>Categoria do Livro</Text>
               <TextInput style={styles.input} value={bookCategory} onChangeText={setBookCategory} placeholder="Ex: Educação Infantil" placeholderTextColor={C.muted} />
@@ -363,6 +411,37 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     marginBottom: 6,
   },
+  selectTrigger: {
+    backgroundColor: '#252540',
+    borderWidth: 1,
+    borderColor: C.border,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginBottom: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  selectTriggerText: { color: C.text, fontSize: 14, flex: 1, paddingRight: 8 },
+  selectPlaceholder: { color: C.muted },
+  selectChevron: { color: C.muted, fontSize: 12 },
+  optionsList: {
+    borderWidth: 1,
+    borderColor: C.border,
+    borderRadius: 8,
+    backgroundColor: '#252540',
+    marginBottom: 6,
+    overflow: 'hidden',
+  },
+  optionRow: {
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: C.border,
+  },
+  optionText: { color: C.text, fontSize: 13 },
+  optionTextActive: { color: C.primary, fontWeight: '700' },
   textArea: { minHeight: 80, textAlignVertical: 'top' },
   inlineRow: { flexDirection: 'row', gap: 8, marginBottom: 6 },
   typeBtn: {

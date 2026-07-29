@@ -10,6 +10,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -96,9 +97,11 @@ export const ProductsScreen = ({ route }: Props) => {
             <Image source={{ uri: item.image_url }} style={styles.productImage} resizeMode="cover" />
           ) : (
             <View style={styles.productImagePlaceholder}>
-              <Text style={styles.productImageEmoji}>
-                {item.category === 'digital' ? '📱' : '📦'}
-              </Text>
+              <MaterialCommunityIcons
+                name={item.category === 'digital' ? 'cellphone' : 'package-variant-closed'}
+                size={34}
+                color={C.muted}
+              />
             </View>
           )}
 
@@ -180,9 +183,16 @@ export const ProductsScreen = ({ route }: Props) => {
               style={[styles.tab, activeTab === tab && styles.tabActive]}
               onPress={() => handleTabChange(tab)}
             >
-              <Text style={[styles.tabText, activeTab === tab && styles.tabTextActive]}>
-                {tab === 'digital' ? '📱 Digitais' : '📦 Físicos'}
-              </Text>
+              <View style={styles.tabContent}>
+                <MaterialCommunityIcons
+                  name={tab === 'digital' ? 'cellphone' : 'package-variant-closed'}
+                  size={16}
+                  color={activeTab === tab ? '#fff' : C.muted}
+                />
+                <Text style={[styles.tabText, activeTab === tab && styles.tabTextActive]}>
+                  {tab === 'digital' ? 'Digitais' : 'Físicos'}
+                </Text>
+              </View>
             </Pressable>
           ))}
         </View>
@@ -202,6 +212,9 @@ export const ProductsScreen = ({ route }: Props) => {
                 onPress={() => setSelectedCategory(cat)}
               >
                 <Text
+                  allowFontScaling={false}
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
                   style={[styles.chipText, selectedCategory === cat && styles.chipTextActive]}
                 >
                   {cat === 'all' ? 'Todas' : cat}
@@ -295,23 +308,26 @@ const styles = StyleSheet.create({
     borderColor: C.border,
   },
   tab: { flex: 1, paddingVertical: 9, alignItems: 'center', borderRadius: 8 },
+  tabContent: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   tabActive: { backgroundColor: C.primary },
   tabText: { fontSize: 13, fontWeight: '600', color: C.muted },
   tabTextActive: { color: '#fff' },
 
   // Chips
-  chipScroll: { maxHeight: 44 },
-  chipContent: { paddingHorizontal: 16, gap: 8, alignItems: 'center' },
+  chipScroll: { minHeight: 44 },
+  chipContent: { paddingHorizontal: 16, gap: 8, alignItems: 'center', paddingVertical: 2 },
   chip: {
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    minHeight: 36,
+    paddingVertical: 8,
     backgroundColor: C.surface,
     borderRadius: 20,
     borderWidth: 1,
     borderColor: C.border,
+    justifyContent: 'center',
   },
   chipActive: { backgroundColor: C.primary, borderColor: C.primary },
-  chipText: { color: C.muted, fontSize: 13 },
+  chipText: { color: C.muted, fontSize: 13, lineHeight: 16, includeFontPadding: false },
   chipTextActive: { color: '#fff', fontWeight: '600' },
 
   // Error
@@ -328,8 +344,8 @@ const styles = StyleSheet.create({
   emptySub: { color: C.muted, fontSize: 13 },
 
   // Product grid
-  listContent: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 20 },
-  row: { justifyContent: 'space-between', marginBottom: 10, paddingHorizontal: 16 },
+  listContent: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 20, gap: 10 },
+  row: { justifyContent: 'space-between', marginBottom: 0 },
   productWrapper: { width: '48%' },
   productCard: {
     backgroundColor: C.card,
@@ -337,6 +353,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: C.border,
+    flexDirection: 'column',
+    minHeight: 300,
   },
   productImage: { width: '100%', height: 130 },
   productImagePlaceholder: {
@@ -346,7 +364,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  productImageEmoji: { fontSize: 38 },
   discountBadge: {
     position: 'absolute',
     top: 8,
@@ -366,19 +383,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
     paddingVertical: 2,
   },
-  productInfo: { padding: 10 },
-  productName: { fontSize: 12, fontWeight: '600', color: C.text, lineHeight: 16 },
-  bookCategory: { fontSize: 10, color: C.muted, marginTop: 6 },
-  priceRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
+  productInfo: { padding: 10, flex: 1 },
+  productName: { fontSize: 12, fontWeight: '600', color: C.text, lineHeight: 16, minHeight: 32 },
+  bookCategory: { fontSize: 10, color: C.muted, marginTop: 4, minHeight: 14 },
+  priceRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 'auto', minHeight: 20 },
   finalPrice: { fontSize: 13, fontWeight: '700', color: C.primary },
   originalPrice: { fontSize: 11, color: C.muted, textDecorationLine: 'line-through' },
   addBtn: {
     backgroundColor: C.primary,
     marginHorizontal: 10,
     marginBottom: 10,
-    paddingVertical: 14,
+    marginTop: 6,
+    paddingVertical: 10,
     borderRadius: 8,
     alignItems: 'center',
+    minHeight: 36,
   },
   addBtnText: { color: '#fff', fontWeight: '700', fontSize: 12 },
 });

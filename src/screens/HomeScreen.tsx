@@ -9,6 +9,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -57,9 +58,11 @@ const ProductCard = ({
         <Image source={{ uri: item.image_url }} style={styles.cardImage} resizeMode="cover" />
       ) : (
         <View style={styles.cardImagePlaceholder}>
-          <Text style={styles.cardImageEmoji}>
-            {item.category === 'digital' ? '📱' : '📦'}
-          </Text>
+          <MaterialCommunityIcons
+            name={item.category === 'digital' ? 'cellphone' : 'package-variant-closed'}
+            size={36}
+            color={C.muted}
+          />
         </View>
       )}
 
@@ -133,7 +136,7 @@ export const HomeScreen = ({ navigation }: Props) => {
             style={[styles.banner, { backgroundColor: C.primaryDim, borderColor: C.primary }]}
             onPress={() => goToProducts('digital')}
           >
-            <Text style={styles.bannerEmoji}>📱</Text>
+            <MaterialCommunityIcons name="cellphone" size={28} color={C.text} style={styles.bannerIcon} />
             <Text style={styles.bannerTitle}>Digitais</Text>
             <Text style={styles.bannerCount}>
               {isLoading ? '...' : `${digital.length} produto${digital.length !== 1 ? 's' : ''}`}
@@ -144,7 +147,7 @@ export const HomeScreen = ({ navigation }: Props) => {
             style={[styles.banner, { backgroundColor: C.accentDim, borderColor: C.accent }]}
             onPress={() => goToProducts('physical')}
           >
-            <Text style={styles.bannerEmoji}>📦</Text>
+            <MaterialCommunityIcons name="package-variant-closed" size={28} color={C.text} style={styles.bannerIcon} />
             <Text style={styles.bannerTitle}>Físicos</Text>
             <Text style={styles.bannerCount}>
               {isLoading ? '...' : `${physical.length} produto${physical.length !== 1 ? 's' : ''}`}
@@ -166,7 +169,14 @@ export const HomeScreen = ({ navigation }: Props) => {
                     style={styles.chip}
                     onPress={() => goToProducts()}
                   >
-                    <Text style={styles.chipText}>{cat.name}</Text>
+                    <Text
+                      allowFontScaling={false}
+                      numberOfLines={1}
+                      ellipsizeMode="tail"
+                      style={styles.chipText}
+                    >
+                      {cat.name}
+                    </Text>
                   </Pressable>
                 ))}
               </View>
@@ -205,7 +215,10 @@ export const HomeScreen = ({ navigation }: Props) => {
         {!isLoading && digital.length > 0 && (
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>📱 Digitais</Text>
+              <View style={styles.sectionTitleWithIcon}>
+                <MaterialCommunityIcons name="cellphone" size={16} color={C.text} />
+                <Text style={styles.sectionTitle}>Digitais</Text>
+              </View>
               <Pressable onPress={() => goToProducts('digital')}>
                 <Text style={styles.seeAll}>Ver tudo →</Text>
               </Pressable>
@@ -227,7 +240,10 @@ export const HomeScreen = ({ navigation }: Props) => {
         {!isLoading && physical.length > 0 && (
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>📦 Físicos</Text>
+              <View style={styles.sectionTitleWithIcon}>
+                <MaterialCommunityIcons name="package-variant-closed" size={16} color={C.text} />
+                <Text style={styles.sectionTitle}>Físicos</Text>
+              </View>
               <Pressable onPress={() => goToProducts('physical')}>
                 <Text style={styles.seeAll}>Ver tudo →</Text>
               </Pressable>
@@ -301,7 +317,7 @@ const styles = StyleSheet.create({
     minHeight: 110,
     justifyContent: 'center',
   },
-  bannerEmoji: { fontSize: 30, marginBottom: 6 },
+  bannerIcon: { marginBottom: 6 },
   bannerTitle: { fontSize: 14, fontWeight: '700', color: C.text },
   bannerCount: { fontSize: 11, color: C.muted, marginTop: 6 },
 
@@ -313,6 +329,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 10,
   },
+  sectionTitleWithIcon: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   sectionTitle: { fontSize: 17, fontWeight: '700', color: C.text },
   seeAll: { fontSize: 13, color: C.primary, fontWeight: '600' },
   hList: { gap: 10 },
@@ -321,13 +338,15 @@ const styles = StyleSheet.create({
   chipRow: { flexDirection: 'row', gap: 8 },
   chip: {
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    minHeight: 36,
+    paddingVertical: 8,
     backgroundColor: C.surface,
     borderRadius: 20,
     borderWidth: 1,
     borderColor: C.border,
+    justifyContent: 'center',
   },
-  chipText: { color: C.text, fontSize: 13 },
+  chipText: { color: C.text, fontSize: 13, lineHeight: 16, includeFontPadding: false },
 
   // Loader
   loader: { alignItems: 'center', paddingVertical: 40, gap: 10 },
@@ -350,7 +369,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cardImageEmoji: { fontSize: 40 },
   discountBadge: {
     position: 'absolute',
     top: 8,

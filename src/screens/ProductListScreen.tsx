@@ -10,6 +10,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AdminStackParamList } from '../types/navigation';
@@ -147,7 +148,9 @@ export const ProductListScreen = ({ navigation, route }: Props) => {
                     {item.image_url ? (
                       <Image source={{ uri: item.image_url }} style={styles.image} />
                     ) : (
-                      <View style={styles.placeholder}><Text>📦</Text></View>
+                      <View style={styles.placeholder}>
+                        <MaterialCommunityIcons name="package-variant-closed" size={22} color={C.muted} />
+                      </View>
                     )}
 
                     <View style={styles.info}>
