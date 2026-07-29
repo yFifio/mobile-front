@@ -78,100 +78,42 @@ const HomeNavigator = () => (
 );
 
 const ProductsNavigator = () => (
-  <ProductsStack.Navigator
-    screenOptions={{ ...sharedHeaderOptions, headerTitle: 'Produtos' }}
-  >
+  <ProductsStack.Navigator screenOptions={{ headerShown: false }}>
     <ProductsStack.Screen name="Products" component={ProductsScreen} />
   </ProductsStack.Navigator>
 );
 
 const CartNavigator = () => (
-  <CartStack.Navigator
-    screenOptions={{ ...sharedHeaderOptions, headerTitle: 'Carrinho' }}
-  >
+  <CartStack.Navigator screenOptions={{ headerShown: false }}>
     <CartStack.Screen name="Cart" component={CartScreen} />
-    <CartStack.Screen
-      name="Checkout"
-      component={CheckoutScreen}
-      options={{ ...sharedHeaderOptions, headerTitle: 'Checkout' }}
-    />
-    <CartStack.Screen
-      name="OrderSuccess"
-      component={OrderSuccessScreen}
-      options={{ ...sharedHeaderOptions, headerTitle: 'Pedido concluído' }}
-    />
+    <CartStack.Screen name="Checkout" component={CheckoutScreen} />
+    <CartStack.Screen name="OrderSuccess" component={OrderSuccessScreen} />
   </CartStack.Navigator>
 );
 
 const OrdersNavigator = () => (
-  <OrdersStack.Navigator
-    screenOptions={{ ...sharedHeaderOptions, headerTitle: 'Meus pedidos' }}
-  >
-    <OrdersStack.Screen
-      name="MyOrders"
-      component={MyOrdersScreen}
-      options={{ ...sharedHeaderOptions, headerTitle: 'Meus Pedidos' }}
-    />
-    <OrdersStack.Screen
-      name="MyDownloads"
-      component={MyDownloadsScreen}
-      options={{ ...sharedHeaderOptions, headerTitle: 'Meus Downloads' }}
-    />
+  <OrdersStack.Navigator screenOptions={{ headerShown: false }}>
+    <OrdersStack.Screen name="MyOrders" component={MyOrdersScreen} />
+    <OrdersStack.Screen name="MyDownloads" component={MyDownloadsScreen} />
   </OrdersStack.Navigator>
 );
 
 const ProfileNavigator = () => (
-  <ProfileStack.Navigator
-    screenOptions={{ ...sharedHeaderOptions, headerTitle: 'Perfil' }}
-  >
+  <ProfileStack.Navigator screenOptions={{ headerShown: false }}>
     <ProfileStack.Screen name="Profile" component={ProfileScreen} />
   </ProfileStack.Navigator>
 );
 
 const AdminNavigator = () => (
-  <AdminStack.Navigator
-    screenOptions={{ ...sharedHeaderOptions, headerTitle: 'Painel Admin' }}
-  >
-    <AdminStack.Screen
-      name="AdminDashboard"
-      component={AdminDashboardScreen}
-      options={{ ...sharedHeaderOptions, headerTitle: 'Dashboard Admin' }}
-    />
-    <AdminStack.Screen
-      name="AdminCategoryList"
-      component={CategoryListScreen}
-      options={{ ...sharedHeaderOptions, headerTitle: 'Categorias' }}
-    />
-    <AdminStack.Screen
-      name="AdminCategoryForm"
-      component={CategoryFormScreen}
-      options={{ ...sharedHeaderOptions, headerTitle: 'Formulário de Categoria' }}
-    />
-    <AdminStack.Screen
-      name="AdminProductList"
-      component={ProductListScreen}
-      options={{ ...sharedHeaderOptions, headerTitle: 'Produtos' }}
-    />
-    <AdminStack.Screen
-      name="AdminProductForm"
-      component={ProductFormScreen}
-      options={{ ...sharedHeaderOptions, headerTitle: 'Formulário de Produto' }}
-    />
-    <AdminStack.Screen
-      name="AdminOrders"
-      component={AdminOrdersScreen}
-      options={{ ...sharedHeaderOptions, headerTitle: 'Pedidos' }}
-    />
-    <AdminStack.Screen
-      name="AdminCoupons"
-      component={CouponListScreen}
-      options={{ ...sharedHeaderOptions, headerTitle: 'Cupons' }}
-    />
-    <AdminStack.Screen
-      name="AdminCouponForm"
-      component={CouponFormScreen}
-      options={{ ...sharedHeaderOptions, headerTitle: 'Formulário de Cupom' }}
-    />
+  <AdminStack.Navigator screenOptions={{ headerShown: false }}>
+    <AdminStack.Screen name="AdminDashboard" component={AdminDashboardScreen} />
+    <AdminStack.Screen name="AdminCategoryList" component={CategoryListScreen} />
+    <AdminStack.Screen name="AdminCategoryForm" component={CategoryFormScreen} />
+    <AdminStack.Screen name="AdminProductList" component={ProductListScreen} />
+    <AdminStack.Screen name="AdminProductForm" component={ProductFormScreen} />
+    <AdminStack.Screen name="AdminOrders" component={AdminOrdersScreen} />
+    <AdminStack.Screen name="AdminCoupons" component={CouponListScreen} />
+    <AdminStack.Screen name="AdminCouponForm" component={CouponFormScreen} />
   </AdminStack.Navigator>
 );
 
