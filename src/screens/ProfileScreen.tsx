@@ -1,4 +1,9 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
+import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import { AppTabParamList } from '../types/navigation';
+import { useAuth } from '../hooks/useAuth';
 
 const COLORS = {
   background: '#f8f9fa',
@@ -13,7 +18,63 @@ const COLORS = {
 };
 
 export const ProfileScreen = () => {
+  const navigation = useNavigation<BottomTabNavigationProp<AppTabParamList>>();
+  const { user, signOut } = useAuth();
+
+  const handleSignOut = async () => {
+    await signOut();
+  };
+
+  const handleAuthAction = () => {
+    if (user) {
+      Alert.alert('Conta conectada', `Logado como ${user.email}`);
+      return;
+    }
+    Alert.alert('Acesso', 'Faça login pela tela inicial de autenticação.');
+  };
+
+  const handlePersonalData = () => {
+    if (!user) {
+      Alert.alert('Acesso', 'Faça login para visualizar seus dados pessoais.');
+      return;
+    }
+
+    Alert.alert(
+      'Dados Pessoais',
+      `Nome: ${user.nome}\nE-mail: ${user.email}\nCPF: ${user.cpf}`
+    );
+  };
+
+  const handleChangePassword = () => {
+    if (!user) {
+      Alert.alert('Acesso', 'Faça login para alterar sua senha.');
+      return;
+    }
+
+    Alert.alert(
+      'Alterar Senha',
+      'A alteração de senha será disponibilizada em uma tela dedicada em breve.'
+    );
+  };
+
+  const handleFavorites = () => {
+    navigation.navigate('ProductsTab');
+    Alert.alert('Favoritos', 'Abra um produto e marque como favorito quando disponível.');
+  };
+
+  const handleNotifications = () => {
+    Alert.alert('Notificações', 'Configurações de notificações serão adicionadas em breve.');
+  };
+
+  const handlePrivacyTerms = () => {
+    Alert.alert(
+      'Termos e Privacidade',
+      'Os termos de uso e política de privacidade serão publicados em breve.'
+    );
+  };
+
   return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.background }}>
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       {/* Header Section */}
       <View style={styles.header}>
@@ -30,7 +91,7 @@ export const ProfileScreen = () => {
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Conta</Text>
         
-        <Pressable style={styles.menuItem}>
+        <Pressable style={styles.menuItem} onPress={handlePersonalData}>
           <View style={styles.menuIconContainer}>
             <Text style={styles.menuIcon}>👤</Text>
           </View>
@@ -41,7 +102,7 @@ export const ProfileScreen = () => {
           <Text style={styles.menuArrow}>›</Text>
         </Pressable>
 
-        <Pressable style={styles.menuItem}>
+        <Pressable style={styles.menuItem} onPress={handleChangePassword}>
           <View style={styles.menuIconContainer}>
             <Text style={styles.menuIcon}>🔐</Text>
           </View>
@@ -57,7 +118,7 @@ export const ProfileScreen = () => {
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Compras</Text>
         
-        <Pressable style={styles.menuItem}>
+        <Pressable style={styles.menuItem} onPress={() => navigation.navigate('OrdersTab')}>
           <View style={styles.menuIconContainer}>
             <Text style={styles.menuIcon}>🛒</Text>
           </View>
@@ -68,7 +129,7 @@ export const ProfileScreen = () => {
           <Text style={styles.menuArrow}>›</Text>
         </Pressable>
 
-        <Pressable style={styles.menuItem}>
+        <Pressable style={styles.menuItem} onPress={handleFavorites}>
           <View style={styles.menuIconContainer}>
             <Text style={styles.menuIcon}>❤️</Text>
           </View>
@@ -79,7 +140,7 @@ export const ProfileScreen = () => {
           <Text style={styles.menuArrow}>›</Text>
         </Pressable>
 
-        <Pressable style={styles.menuItem}>
+        <Pressable style={styles.menuItem} onPress={() => navigation.navigate('OrdersTab', { screen: 'MyDownloads' } as never)}>
           <View style={styles.menuIconContainer}>
             <Text style={styles.menuIcon}>📥</Text>
           </View>
@@ -95,7 +156,7 @@ export const ProfileScreen = () => {
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Configurações</Text>
         
-        <Pressable style={styles.menuItem}>
+        <Pressable style={styles.menuItem} onPress={handleNotifications}>
           <View style={styles.menuIconContainer}>
             <Text style={styles.menuIcon}>🔔</Text>
           </View>
@@ -106,7 +167,7 @@ export const ProfileScreen = () => {
           <Text style={styles.menuArrow}>›</Text>
         </Pressable>
 
-        <Pressable style={styles.menuItem}>
+        <Pressable style={styles.menuItem} onPress={handlePrivacyTerms}>
           <View style={styles.menuIconContainer}>
             <Text style={styles.menuIcon}>📋</Text>
           </View>
@@ -120,17 +181,18 @@ export const ProfileScreen = () => {
 
       {/* Auth Section */}
       <View style={styles.authSection}>
-        <Pressable style={styles.authButton}>
-          <Text style={styles.authButtonText}>Entrar / Cadastrar</Text>
+        <Pressable style={styles.authButton} onPress={handleAuthAction}>
+          <Text style={styles.authButtonText}>{user ? 'Conta Conectada' : 'Entrar / Cadastrar'}</Text>
         </Pressable>
         
-        <Pressable style={styles.logoutButton}>
+        <Pressable style={styles.logoutButton} onPress={handleSignOut}>
           <Text style={styles.logoutText}>Sair</Text>
         </Pressable>
       </View>
 
       <View style={styles.footer} />
     </ScrollView>
+    </SafeAreaView>
   );
 };
 
@@ -141,7 +203,7 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: 'center',
-    paddingVertical: 32,
+    paddingVertical: 14,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
@@ -153,7 +215,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 16,
+    marginBottom: 10,
   },
   avatarText: {
     fontSize: 40,
@@ -162,7 +224,7 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: '700',
     color: COLORS.foreground,
-    marginBottom: 4,
+    marginBottom: 10,
   },
   subtitle: {
     fontSize: 13,
@@ -170,14 +232,14 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   section: {
-    marginTop: 20,
+    marginTop: 10,
     paddingHorizontal: 16,
   },
   sectionTitle: {
     fontSize: 14,
     fontWeight: '700',
     color: COLORS.foreground,
-    marginBottom: 12,
+    marginBottom: 6,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
@@ -187,8 +249,8 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.card,
     borderRadius: 10,
     paddingHorizontal: 12,
-    paddingVertical: 14,
-    marginBottom: 8,
+    paddingVertical: 12,
+    marginBottom: 6,
     borderWidth: 1,
     borderColor: COLORS.border,
   },
@@ -199,7 +261,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 12,
+    marginRight: 10,
   },
   menuIcon: {
     fontSize: 22,
@@ -211,7 +273,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
     color: COLORS.foreground,
-    marginBottom: 2,
+    marginBottom: 6,
   },
   menuDescription: {
     fontSize: 12,
@@ -224,14 +286,14 @@ const styles = StyleSheet.create({
   authSection: {
     marginTop: 32,
     paddingHorizontal: 16,
-    marginBottom: 24,
+    marginBottom: 64,
   },
   authButton: {
     backgroundColor: COLORS.primary,
     borderRadius: 10,
-    paddingVertical: 14,
+    paddingVertical: 12,
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 10,
   },
   authButtonText: {
     color: '#ffffff',
@@ -241,7 +303,7 @@ const styles = StyleSheet.create({
   logoutButton: {
     backgroundColor: COLORS.card,
     borderRadius: 10,
-    paddingVertical: 12,
+    paddingVertical: 10,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: COLORS.accent,

@@ -1,115 +1,212 @@
+import React from 'react';
+import { ActivityIndicator, View, StyleSheet } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import {
+  createNativeStackNavigator,
+  NativeStackNavigationOptions,
+} from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+
+import { useAuth } from '../hooks/useAuth';
+
 import { HomeScreen } from '../screens/HomeScreen';
 import { ProductsScreen } from '../screens/ProductsScreen';
 import { CartScreen } from '../screens/CartScreen';
+import { CheckoutScreen } from '../screens/CheckoutScreen';
+import { OrderSuccessScreen } from '../screens/OrderSuccessScreen';
+import { MyOrdersScreen } from '../screens/MyOrdersScreen';
+import { MyDownloadsScreen } from '../screens/MyDownloadsScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
-import { RootStackParamList } from '../types/navigation';
+import { AdminDashboardScreen } from '../screens/AdminDashboardScreen';
+import { CategoryListScreen } from '../screens/CategoryListScreen';
+import { CategoryFormScreen } from '../screens/CategoryFormScreen';
+import { ProductListScreen } from '../screens/ProductListScreen';
+import { ProductFormScreen } from '../screens/ProductFormScreen';
+import { AdminOrdersScreen } from '../screens/AdminOrdersScreen';
+import { CouponListScreen } from '../screens/CouponListScreen';
+import { CouponFormScreen } from '../screens/CouponFormScreen';
+import { LoginScreen } from '../screens/LoginScreen';
+import { RegisterScreen } from '../screens/RegisterScreen';
 
-const Stack = createNativeStackNavigator<RootStackParamList>();
-const Tab = createBottomTabNavigator();
+import {
+  RootStackParamList,
+  AuthStackParamList,
+  AppTabParamList,
+  HomeStackParamList,
+  ProductsStackParamList,
+  CartStackParamList,
+  OrdersStackParamList,
+  ProfileStackParamList,
+  AdminStackParamList,
+} from '../types/navigation';
+
+// ─── Stacks ───────────────────────────────────────────────────────────────────
+
+const RootStack = createNativeStackNavigator<RootStackParamList>();
+const AuthStack = createNativeStackNavigator<AuthStackParamList>();
+const AppTabs = createBottomTabNavigator<AppTabParamList>();
+const HomeStack = createNativeStackNavigator<HomeStackParamList>();
+const ProductsStack = createNativeStackNavigator<ProductsStackParamList>();
+const CartStack = createNativeStackNavigator<CartStackParamList>();
+const OrdersStack = createNativeStackNavigator<OrdersStackParamList>();
+const ProfileStack = createNativeStackNavigator<ProfileStackParamList>();
+const AdminStack = createNativeStackNavigator<AdminStackParamList>();
+
+// ─── Opções de header compartilhadas ──────────────────────────────────────────
+
+const sharedHeaderOptions: NativeStackNavigationOptions = {
+  headerStyle: { backgroundColor: '#2d2d44' },
+  headerTintColor: '#f5f5f5',
+  headerTitleStyle: { fontWeight: '700' },
+};
+
+// ─── AuthNavigator ────────────────────────────────────────────────────────────
+
+const AuthNavigator = () => (
+  <AuthStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
+    <AuthStack.Screen name="Login" component={LoginScreen} />
+    <AuthStack.Screen name="Register" component={RegisterScreen} />
+  </AuthStack.Navigator>
+);
+
+// ─── Stacks filhos das tabs ───────────────────────────────────────────────────
 
 const HomeNavigator = () => (
-  <Stack.Navigator
-    screenOptions={{
-      headerShown: false,
-    }}
-  >
-    <Stack.Screen name="Home" component={HomeScreen} />
-  </Stack.Navigator>
+  <HomeStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
+    <HomeStack.Screen name="Home" component={HomeScreen} />
+  </HomeStack.Navigator>
 );
 
 const ProductsNavigator = () => (
-  <Stack.Navigator
-    screenOptions={{
-      headerShown: true,
-      headerStyle: { backgroundColor: '#2d2d44' },
-      headerTintColor: '#f5f5f5',
-      headerTitleStyle: { fontWeight: '700' },
-      headerTitle: 'Produtos',
-    }}
-  >
-    <Stack.Screen name="Products" component={ProductsScreen} />
-  </Stack.Navigator>
+  <ProductsStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
+    <ProductsStack.Screen name="Products" component={ProductsScreen} />
+  </ProductsStack.Navigator>
 );
 
 const CartNavigator = () => (
-  <Stack.Navigator
-    screenOptions={{
-      headerShown: true,
-      headerStyle: { backgroundColor: '#2d2d44' },
-      headerTintColor: '#f5f5f5',
-      headerTitleStyle: { fontWeight: '700' },
-      headerTitle: 'Carrinho',
-    }}
-  >
-    <Stack.Screen name="Cart" component={CartScreen} />
-  </Stack.Navigator>
+  <CartStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
+    <CartStack.Screen name="Cart" component={CartScreen} />
+    <CartStack.Screen name="Checkout" component={CheckoutScreen} />
+    <CartStack.Screen name="OrderSuccess" component={OrderSuccessScreen} />
+  </CartStack.Navigator>
+);
+
+const OrdersNavigator = () => (
+  <OrdersStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
+    <OrdersStack.Screen name="MyOrders" component={MyOrdersScreen} />
+    <OrdersStack.Screen name="MyDownloads" component={MyDownloadsScreen} />
+  </OrdersStack.Navigator>
 );
 
 const ProfileNavigator = () => (
-  <Stack.Navigator
-    screenOptions={{
-      headerShown: true,
-      headerStyle: { backgroundColor: '#2d2d44' },
-      headerTintColor: '#f5f5f5',
-      headerTitleStyle: { fontWeight: '700' },
-      headerTitle: 'Perfil',
-    }}
-  >
-    <Stack.Screen name="Profile" component={ProfileScreen} />
-  </Stack.Navigator>
+  <ProfileStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
+    <ProfileStack.Screen name="Profile" component={ProfileScreen} />
+  </ProfileStack.Navigator>
 );
 
+const AdminNavigator = () => (
+  <AdminStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
+    <AdminStack.Screen name="AdminDashboard" component={AdminDashboardScreen} />
+    <AdminStack.Screen name="AdminCategoryList" component={CategoryListScreen} />
+    <AdminStack.Screen name="AdminCategoryForm" component={CategoryFormScreen} />
+    <AdminStack.Screen name="AdminProductList" component={ProductListScreen} />
+    <AdminStack.Screen name="AdminProductForm" component={ProductFormScreen} />
+    <AdminStack.Screen name="AdminOrders" component={AdminOrdersScreen} />
+    <AdminStack.Screen name="AdminCoupons" component={CouponListScreen} />
+    <AdminStack.Screen name="AdminCouponForm" component={CouponFormScreen} />
+  </AdminStack.Navigator>
+);
+
+// ─── AppNavigator (Bottom Tabs) ───────────────────────────────────────────────
+
+const AppNavigator = ({ isAdmin }: { isAdmin: boolean }) => (
+  <AppTabs.Navigator
+    id={undefined}
+    screenOptions={{
+      headerShown: false,
+      tabBarStyle: {
+        backgroundColor: '#2d2d44',
+        borderTopColor: '#3d3d5c',
+        borderTopWidth: 1,
+      },
+      tabBarActiveTintColor: '#d946ef',
+      tabBarInactiveTintColor: '#888',
+    }}
+  >
+    <AppTabs.Screen
+      name="HomeTab"
+      component={HomeNavigator}
+      options={{ tabBarLabel: 'Início' }}
+    />
+    <AppTabs.Screen
+      name="ProductsTab"
+      component={ProductsNavigator}
+      options={{ tabBarLabel: 'Produtos' }}
+    />
+    <AppTabs.Screen
+      name="CartTab"
+      component={CartNavigator}
+      options={{ tabBarLabel: 'Carrinho' }}
+    />
+    <AppTabs.Screen
+      name="OrdersTab"
+      component={OrdersNavigator}
+      options={{ tabBarLabel: 'Pedidos' }}
+    />
+    <AppTabs.Screen
+      name="ProfileTab"
+      component={ProfileNavigator}
+      options={{ tabBarLabel: 'Perfil' }}
+    />
+    {isAdmin && (
+      <AppTabs.Screen
+        name="AdminTab"
+        component={AdminNavigator}
+        options={{ tabBarLabel: 'Admin' }}
+      />
+    )}
+  </AppTabs.Navigator>
+);
+
+// ─── Splash / loading ─────────────────────────────────────────────────────────
+
+const SplashScreen = () => (
+  <View style={styles.splash}>
+    <ActivityIndicator size="large" color="#d946ef" />
+  </View>
+);
+
+// ─── RootNavigator ────────────────────────────────────────────────────────────
+// A troca de stack (Auth ↔ App) é feita automaticamente ao mudar `user`.
+// Não há redirecionamento explícito — o React Navigation gerencia a animação.
+
 export const Navigation = () => {
+  const { user, isAdmin, isLoading } = useAuth();
+
+  if (isLoading) {
+    return <SplashScreen />;
+  }
+
   return (
     <NavigationContainer>
-      <Tab.Navigator
-        screenOptions={{
-          tabBarStyle: {
-            backgroundColor: '#2d2d44',
-            borderTopColor: '#3d3d5c',
-            borderTopWidth: 1,
-          },
-          tabBarActiveTintColor: '#d946ef',
-          tabBarInactiveTintColor: '#3d3d5c',
-          headerShown: false,
-        }}
-      >
-        <Tab.Screen
-          name="HomeTab"
-          component={HomeNavigator}
-          options={{
-            tabBarLabel: 'Home',
-            tabBarIcon: () => null,
-          }}
-        />
-        <Tab.Screen
-          name="ProductsTab"
-          component={ProductsNavigator}
-          options={{
-            tabBarLabel: 'Produtos',
-            tabBarIcon: () => null,
-          }}
-        />
-        <Tab.Screen
-          name="CartTab"
-          component={CartNavigator}
-          options={{
-            tabBarLabel: 'Carrinho',
-            tabBarIcon: () => null,
-          }}
-        />
-        <Tab.Screen
-          name="ProfileTab"
-          component={ProfileNavigator}
-          options={{
-            tabBarLabel: 'Perfil',
-            tabBarIcon: () => null,
-          }}
-        />
-      </Tab.Navigator>
+      <RootStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
+        {user === null ? (
+          <RootStack.Screen name="Auth" component={AuthNavigator} />
+        ) : (
+          <RootStack.Screen name="App" children={() => <AppNavigator isAdmin={isAdmin} />} />
+        )}
+      </RootStack.Navigator>
     </NavigationContainer>
   );
 };
+
+// ─── Estilos ──────────────────────────────────────────────────────────────────
+
+const styles = StyleSheet.create({
+  splash: {
+    flex: 1,
+    backgroundColor: '#1a1a2e',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+});

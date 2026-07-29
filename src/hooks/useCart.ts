@@ -16,6 +16,12 @@ export const useCart = create<CartStore>((set, get) => ({
 
   addItem: (product: Product) => {
     set((state) => {
+      // Validar que o produto tem preço
+      if (!product || product.price === undefined || product.price === null) {
+        console.warn('[useCart] Tentativa de adicionar produto sem preço:', product);
+        return state;
+      }
+      
       const existingItem = state.items.find((item) => item.product.id === product.id);
       let updatedItems: CartItem[];
 
@@ -65,7 +71,8 @@ export const useCart = create<CartStore>((set, get) => ({
   getTotalPrice: () => {
     return get().items.reduce((total, item) => {
       const discount = item.product.discount_percent || 0;
-      const unitPrice = item.product.price * (1 - discount / 100);
+      const price = item.product.price ?? 0;
+      const unitPrice = price * (1 - discount / 100);
       return total + unitPrice * item.quantity;
     }, 0);
   },
