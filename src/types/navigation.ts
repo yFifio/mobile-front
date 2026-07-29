@@ -11,6 +11,7 @@ export type AppTabParamList = {
   CartTab: undefined;
   OrdersTab: undefined;
   ProfileTab: undefined;
+  AdminTab: undefined;
 };
 
 // ─── Stacks filhos das tabs ───────────────────────────────────────────────────

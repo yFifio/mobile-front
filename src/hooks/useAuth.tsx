@@ -35,6 +35,7 @@ interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   isAdmin: boolean;
+  returnToStore: () => void;
   signIn: (
     email: string,
     senha: string,
@@ -62,6 +63,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true); // true até hidratar o storage
+  const [showStoreView, setShowStoreView] = useState(false);
 
   // Hidratação ao montar: carrega o usuário salvo e valida o token na API
   useEffect(() => {
@@ -78,6 +80,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         if (!tokenValue) {
           // Sem token — garante limpeza e sai
           await clearStorage();
+          setShowStoreView(false);
           return;
         }
 
@@ -98,10 +101,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         const freshUser = data.user;
         await AsyncStorage.setItem(STORAGE_USER_KEY, JSON.stringify(freshUser));
         setUser(freshUser);
+        setShowStoreView(false);
       } catch {
         // Token inválido ou expirado
         await clearStorage();
         setUser(null);
+        setShowStoreView(false);
       } finally {
         setIsLoading(false);
       }
@@ -124,6 +129,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       [STORAGE_USER_KEY, JSON.stringify(userData)],
     ]);
     setUser(userData);
+    setShowStoreView(false);
   }, []);
 
   // ─── Actions públicas ──────────────────────────────────────────────────────
@@ -169,7 +175,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const signOut = async () => {
     setUser(null);
+    setShowStoreView(false);
     await clearStorage();
+  };
+
+  const returnToStore = () => {
+    setShowStoreView(true);
   };
 
   const updateProfile = async (dados: ProfileUpdateData) => {
@@ -202,7 +213,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       value={{
         user,
         isLoading,
-        isAdmin: user?.isAdmin ?? false,
+        isAdmin: Boolean(user?.isAdmin) && !showStoreView,
+        returnToStore,
         signIn,
         signUp,
         updateProfile,

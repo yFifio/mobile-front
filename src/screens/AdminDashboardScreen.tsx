@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AdminStackParamList } from '../types/navigation';
 import { apiRequest } from '../lib/api';
@@ -85,74 +86,77 @@ export const AdminDashboardScreen = ({ navigation }: Props) => {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <View style={styles.container}>
-        <Text style={styles.title}>Painel Administrativo</Text>
-        <Text style={styles.subtitle}>Resumo rápido da operação</Text>
+      <ScrollView contentContainerStyle={styles.container}>
+        <View style={styles.centerBlock}>
+          <Text style={styles.title}>Painel Administrativo</Text>
+          <Text style={styles.subtitle}>Resumo rápido da operação</Text>
 
-        {loading ? (
-          <View style={styles.loaderWrap}>
-            <ActivityIndicator size="large" color={C.primary} />
+          {loading ? (
+            <View style={styles.loaderWrap}>
+              <ActivityIndicator size="large" color={C.primary} />
+            </View>
+          ) : (
+            <View style={styles.cardsWrap}>
+              <View style={styles.card}>
+                <Text style={styles.cardLabel}>Total de Vendas</Text>
+                <Text style={[styles.cardValue, { color: C.success }]}>{BRL.format(metrics.totalSales)}</Text>
+              </View>
+
+              <View style={styles.card}>
+                <Text style={styles.cardLabel}>Pedidos Pendentes</Text>
+                <Text style={[styles.cardValue, { color: C.warning }]}>{metrics.pendingOrders}</Text>
+              </View>
+
+              <View style={styles.card}>
+                <Text style={styles.cardLabel}>Produtos Ativos</Text>
+                <Text style={[styles.cardValue, { color: C.primary }]}>{metrics.activeProducts}</Text>
+              </View>
+            </View>
+          )}
+
+          <View style={styles.actionsWrap}>
+            <TouchableOpacity
+              style={styles.primaryBtn}
+              onPress={() => navigation.navigate('AdminCategoryList')}
+            >
+              <Text style={styles.primaryBtnText}>Gerenciar Categorias</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.secondaryBtn}
+              onPress={() => navigation.navigate('AdminProductList')}
+            >
+              <Text style={styles.secondaryBtnText}>Gerenciar Produtos</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.secondaryBtn}
+              onPress={() => navigation.navigate('AdminOrders')}
+            >
+              <Text style={styles.secondaryBtnText}>Gerenciar Pedidos</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.secondaryBtn}
+              onPress={() => navigation.navigate('AdminCoupons')}
+            >
+              <Text style={styles.secondaryBtnText}>Gerenciar Cupons</Text>
+            </TouchableOpacity>
           </View>
-        ) : (
-          <View style={styles.cardsWrap}>
-            <View style={styles.card}>
-              <Text style={styles.cardLabel}>Total de Vendas</Text>
-              <Text style={[styles.cardValue, { color: C.success }]}>{BRL.format(metrics.totalSales)}</Text>
-            </View>
-
-            <View style={styles.card}>
-              <Text style={styles.cardLabel}>Pedidos Pendentes</Text>
-              <Text style={[styles.cardValue, { color: C.warning }]}>{metrics.pendingOrders}</Text>
-            </View>
-
-            <View style={styles.card}>
-              <Text style={styles.cardLabel}>Produtos Ativos</Text>
-              <Text style={[styles.cardValue, { color: C.primary }]}>{metrics.activeProducts}</Text>
-            </View>
-          </View>
-        )}
-
-        <View style={styles.actionsWrap}>
-          <Pressable
-            style={styles.primaryBtn}
-            onPress={() => navigation.navigate('AdminCategoryList')}
-          >
-            <Text style={styles.primaryBtnText}>Gerenciar Categorias</Text>
-          </Pressable>
-
-          <Pressable
-            style={styles.secondaryBtn}
-            onPress={() => navigation.navigate('AdminProductList')}
-          >
-            <Text style={styles.secondaryBtnText}>Gerenciar Produtos</Text>
-          </Pressable>
-
-          <Pressable
-            style={styles.secondaryBtn}
-            onPress={() => navigation.navigate('AdminOrders')}
-          >
-            <Text style={styles.secondaryBtnText}>Gerenciar Pedidos</Text>
-          </Pressable>
-
-          <Pressable
-            style={styles.secondaryBtn}
-            onPress={() => navigation.navigate('AdminCoupons')}
-          >
-            <Text style={styles.secondaryBtnText}>Gerenciar Cupons</Text>
-          </Pressable>
         </View>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.bg },
-  container: { flex: 1, backgroundColor: C.bg, padding: 16 },
-  title: { color: C.text, fontSize: 26, fontWeight: '800' },
-  subtitle: { color: C.muted, fontSize: 13, marginTop: 4, marginBottom: 16 },
-  loaderWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  cardsWrap: { gap: 12 },
+  container: { flexGrow: 1, backgroundColor: C.bg, padding: 16 },
+  centerBlock: { flex: 1, justifyContent: 'center' },
+  title: { color: C.text, fontSize: 26, fontWeight: '800', textAlign: 'center' },
+  subtitle: { color: C.muted, fontSize: 13, marginTop: 2, marginBottom: 16, textAlign: 'center' },
+  loaderWrap: { paddingVertical: 24, alignItems: 'center', justifyContent: 'center' },
+  cardsWrap: { gap: 12, alignSelf: 'stretch' },
   card: {
     backgroundColor: C.surface,
     borderWidth: 1,
@@ -162,7 +166,7 @@ const styles = StyleSheet.create({
   },
   cardLabel: { color: C.muted, fontSize: 12, marginBottom: 8 },
   cardValue: { color: C.text, fontSize: 28, fontWeight: '800' },
-  actionsWrap: { marginTop: 18 },
+  actionsWrap: { marginTop: 18, alignSelf: 'stretch' },
   primaryBtn: {
     backgroundColor: C.primary,
     borderRadius: 10,

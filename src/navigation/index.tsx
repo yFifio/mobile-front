@@ -177,7 +177,7 @@ const AdminNavigator = () => (
 
 // ─── AppNavigator (Bottom Tabs) ───────────────────────────────────────────────
 
-const AppNavigator = () => (
+const AppNavigator = ({ isAdmin }: { isAdmin: boolean }) => (
   <AppTabs.Navigator
     screenOptions={{
       headerShown: false,
@@ -215,6 +215,13 @@ const AppNavigator = () => (
       component={ProfileNavigator}
       options={{ tabBarLabel: 'Perfil' }}
     />
+    {isAdmin && (
+      <AppTabs.Screen
+        name="AdminTab"
+        component={AdminNavigator}
+        options={{ tabBarLabel: 'Admin' }}
+      />
+    )}
   </AppTabs.Navigator>
 );
 
@@ -242,10 +249,8 @@ export const Navigation = () => {
       <RootStack.Navigator screenOptions={{ headerShown: false }}>
         {user === null ? (
           <RootStack.Screen name="Auth" component={AuthNavigator} />
-        ) : isAdmin ? (
-          <RootStack.Screen name="Admin" component={AdminNavigator} />
         ) : (
-          <RootStack.Screen name="App" component={AppNavigator} />
+          <RootStack.Screen name="App" children={() => <AppNavigator isAdmin={isAdmin} />} />
         )}
       </RootStack.Navigator>
     </NavigationContainer>
