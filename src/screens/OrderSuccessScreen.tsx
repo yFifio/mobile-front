@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   },
   icon: { fontSize: 42, marginBottom: 8 },
   title: { color: C.text, fontSize: 24, fontWeight: '800' },
-  subtitle: { color: C.muted, fontSize: 14, textAlign: 'center', marginTop: 8, marginBottom: 14 },
+  subtitle: { color: C.muted, fontSize: 14, textAlign: 'center', marginTop: 8, marginBottom: 10 },
   metaBox: {
     width: '100%',
     backgroundColor: '#252540',
@@ -129,11 +129,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 10,
     padding: 12,
-    marginBottom: 14,
+    marginBottom: 10,
   },
   metaLabel: { color: C.muted, fontSize: 12 },
   metaValue: { color: C.text, fontSize: 18, fontWeight: '800', marginTop: 2 },
-  metaSmall: { color: C.muted, fontSize: 12, marginTop: 4 },
+  metaSmall: { color: C.muted, fontSize: 12, marginTop: 2 },
   btnSecondary: {
     width: '100%',
     borderWidth: 1,

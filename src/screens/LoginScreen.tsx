@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: '700',
     color: '#f5f5f5',
-    marginBottom: 24,
+    marginBottom: 16,
     textAlign: 'center',
   },
   input: {
@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     fontSize: 16,
-    marginBottom: 16,
+    marginBottom: 12,
     borderWidth: 1,
     borderColor: '#3d3d5c',
   },
@@ -127,6 +127,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontSize: 16,
   },
-  link: { marginTop: 20, alignItems: 'center' },
+  link: { marginTop: 16, alignItems: 'center' },
   linkText: { color: '#d946ef', fontSize: 14 },
 });

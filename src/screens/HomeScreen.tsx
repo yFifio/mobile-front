@@ -313,7 +313,7 @@ const styles = StyleSheet.create({
   searchPlaceholder: { color: C.muted, fontSize: 14 },
 
   // Banners
-  banners: { flexDirection: 'row', paddingHorizontal: 16, gap: 12, marginBottom: 4 },
+  banners: { flexDirection: 'row', paddingHorizontal: 16, gap: 10, marginBottom: 4 },
   banner: {
     flex: 1,
     borderRadius: 14,
@@ -328,16 +328,16 @@ const styles = StyleSheet.create({
   bannerCount: { fontSize: 11, color: C.muted, marginTop: 2 },
 
   // Sections
-  section: { paddingHorizontal: 16, marginTop: 12 },
+  section: { paddingHorizontal: 16, marginTop: 10 },
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 10,
   },
   sectionTitle: { fontSize: 17, fontWeight: '700', color: C.text },
   seeAll: { fontSize: 13, color: C.primary, fontWeight: '600' },
-  hList: { gap: 12 },
+  hList: { gap: 10 },
 
   // Chips de categoria
   chipRow: { flexDirection: 'row', gap: 8 },
@@ -406,7 +406,7 @@ const styles = StyleSheet.create({
   // CTA
   cta: {
     marginHorizontal: 16,
-    marginTop: 16,
+    marginTop: 10,
     backgroundColor: C.primary,
     borderRadius: 12,
     paddingVertical: 14,

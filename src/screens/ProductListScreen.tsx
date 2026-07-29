@@ -198,8 +198,8 @@ const styles = StyleSheet.create({
   },
   addBtnText: { color: '#fff', fontWeight: '800' },
   searchInput: {
-    marginTop: 12,
-    marginBottom: 10,
+    marginTop: 8,
+    marginBottom: 8,
     backgroundColor: C.surface,
     borderWidth: 1,
     borderColor: C.border,
@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   badgeText: { fontSize: 10, fontWeight: '700' },
-  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 10 },
+  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 8 },
   editBtn: {
     borderWidth: 1,
     borderColor: C.border,

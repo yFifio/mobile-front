@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
   emptyIcon: { fontSize: 46, marginBottom: 8 },
   emptyTitle: { color: C.text, fontSize: 16, fontWeight: '700' },
-  emptyText: { color: C.muted, fontSize: 13, textAlign: 'center', marginTop: 4, marginBottom: 12 },
+  emptyText: { color: C.muted, fontSize: 13, textAlign: 'center', marginTop: 4, marginBottom: 8 },
   reloadBtn: { backgroundColor: C.primary, borderRadius: 10, paddingHorizontal: 16, paddingVertical: 10 },
   reloadText: { color: '#fff', fontWeight: '700' },
   list: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12, gap: 10 },

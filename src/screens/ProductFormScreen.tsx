@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: C.bg },
   content: { paddingHorizontal: 16, paddingTop: 0, paddingBottom: 28 },
   title: { color: C.text, fontSize: 24, fontWeight: '800' },
-  subtitle: { color: C.muted, fontSize: 12, marginTop: 2, marginBottom: 16 },
+  subtitle: { color: C.muted, fontSize: 12, marginTop: 2, marginBottom: 12 },
   loaderWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 240 },
   formCard: {
     backgroundColor: C.surface,
@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 12,
   },
-  label: { color: C.text, fontSize: 13, fontWeight: '700', marginBottom: 6, marginTop: 2 },
+  label: { color: C.text, fontSize: 13, fontWeight: '700', marginBottom: 4, marginTop: 2 },
   input: {
     backgroundColor: '#252540',
     borderWidth: 1,
@@ -292,10 +292,10 @@ const styles = StyleSheet.create({
     color: C.text,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    marginBottom: 10,
+    marginBottom: 8,
   },
   textArea: { minHeight: 80, textAlignVertical: 'top' },
-  inlineRow: { flexDirection: 'row', gap: 8, marginBottom: 10 },
+  inlineRow: { flexDirection: 'row', gap: 8, marginBottom: 8 },
   typeBtn: {
     flex: 1,
     borderWidth: 1,
@@ -315,7 +315,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 8,
   },
   switchLabel: { color: C.text, fontSize: 13, fontWeight: '600' },
   saveBtn: {

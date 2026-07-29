@@ -203,8 +203,8 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.bg },
   container: { flex: 1, backgroundColor: C.bg, paddingHorizontal: 16, paddingTop: 0, paddingBottom: 16 },
   title: { color: C.text, fontSize: 24, fontWeight: '800' },
-  subtitle: { color: C.muted, fontSize: 12, marginTop: 2, marginBottom: 12 },
-  filtersWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 10 },
+  subtitle: { color: C.muted, fontSize: 12, marginTop: 2, marginBottom: 8 },
+  filtersWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 },
   filterChip: {
     borderWidth: 1,
     borderColor: C.border,

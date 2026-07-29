@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 16,
+    marginBottom: 12,
   },
   avatarText: {
     fontSize: 40,
@@ -229,14 +229,14 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   section: {
-    marginTop: 12,
+    marginTop: 10,
     paddingHorizontal: 16,
   },
   sectionTitle: {
     fontSize: 14,
     fontWeight: '700',
     color: COLORS.foreground,
-    marginBottom: 12,
+    marginBottom: 8,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },

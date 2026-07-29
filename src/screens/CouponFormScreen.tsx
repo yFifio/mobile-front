@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   container: { flex: 1, backgroundColor: C.bg, paddingHorizontal: 16, paddingTop: 0, paddingBottom: 16 },
   title: { color: C.text, fontSize: 24, fontWeight: '800' },
-  subtitle: { color: C.muted, fontSize: 12, marginTop: 2, marginBottom: 16 },
+  subtitle: { color: C.muted, fontSize: 12, marginTop: 2, marginBottom: 12 },
   loaderWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   formCard: {
     backgroundColor: C.surface,
@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 12,
   },
-  label: { color: C.text, fontSize: 13, fontWeight: '700', marginBottom: 6 },
+  label: { color: C.text, fontSize: 13, fontWeight: '700', marginBottom: 4 },
   input: {
     backgroundColor: '#252540',
     borderWidth: 1,
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
     color: C.text,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    marginBottom: 12,
+    marginBottom: 8,
   },
   saveBtn: {
     backgroundColor: C.primary,

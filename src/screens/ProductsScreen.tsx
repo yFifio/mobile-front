@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginHorizontal: 16,
-    marginBottom: 10,
+    marginBottom: 8,
     paddingHorizontal: 12,
     paddingVertical: 10,
     backgroundColor: C.surface,
@@ -334,7 +334,7 @@ const styles = StyleSheet.create({
   // Error
   errorBox: { alignItems: 'center', padding: 16 },
   errorText: { color: C.danger, fontSize: 13, textAlign: 'center' },
-  retryBtn: { marginTop: 10, paddingHorizontal: 20, paddingVertical: 8, backgroundColor: C.surface, borderRadius: 8 },
+  retryBtn: { marginTop: 8, paddingHorizontal: 20, paddingVertical: 8, backgroundColor: C.surface, borderRadius: 8 },
   retryText: { color: C.primary, fontWeight: '600' },
 
   // Center states
@@ -346,7 +346,7 @@ const styles = StyleSheet.create({
 
   // Product grid
   listContent: { paddingHorizontal: 8, paddingTop: 8, paddingBottom: 20 },
-  row: { justifyContent: 'space-between', marginBottom: 12, paddingHorizontal: 8 },
+  row: { justifyContent: 'space-between', marginBottom: 10, paddingHorizontal: 8 },
   productWrapper: { width: '48%' },
   productCard: {
     backgroundColor: C.card,

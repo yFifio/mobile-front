@@ -154,9 +154,9 @@ const styles = StyleSheet.create({
   container: { flexGrow: 1, backgroundColor: C.bg, paddingHorizontal: 16, paddingTop: 0, paddingBottom: 16 },
   centerBlock: { flex: 1, justifyContent: 'center' },
   title: { color: C.text, fontSize: 26, fontWeight: '800', textAlign: 'center' },
-  subtitle: { color: C.muted, fontSize: 13, marginTop: 2, marginBottom: 16, textAlign: 'center' },
+  subtitle: { color: C.muted, fontSize: 13, marginTop: 2, marginBottom: 12, textAlign: 'center' },
   loaderWrap: { paddingVertical: 24, alignItems: 'center', justifyContent: 'center' },
-  cardsWrap: { gap: 12, alignSelf: 'stretch' },
+  cardsWrap: { gap: 10, alignSelf: 'stretch' },
   card: {
     backgroundColor: C.surface,
     borderWidth: 1,
@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
   },
   cardLabel: { color: C.muted, fontSize: 12, marginBottom: 8 },
   cardValue: { color: C.text, fontSize: 28, fontWeight: '800' },
-  actionsWrap: { marginTop: 12, alignSelf: 'stretch' },
+  actionsWrap: { marginTop: 10, alignSelf: 'stretch' },
   primaryBtn: {
     backgroundColor: C.primary,
     borderRadius: 10,
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
   },
   primaryBtnText: { color: '#fff', fontWeight: '800', fontSize: 15 },
   secondaryBtn: {
-    marginTop: 10,
+    marginTop: 8,
     borderWidth: 1,
     borderColor: C.border,
     backgroundColor: '#252540',

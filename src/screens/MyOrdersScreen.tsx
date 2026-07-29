@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
   orderId: { color: C.text, fontWeight: '800', fontSize: 15 },
   status: { color: C.primary, fontSize: 12, fontWeight: '600' },
   date: { color: C.muted, fontSize: 12, marginTop: 2 },
-  itemsWrap: { marginTop: 10, marginBottom: 10, gap: 8 },
+  itemsWrap: { marginTop: 8, marginBottom: 8, gap: 8 },
   itemRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   thumb: { width: 38, height: 38, borderRadius: 6 },
   thumbPlaceholder: {
