@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: 'center',
-    paddingVertical: 32,
+    paddingVertical: 20,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   section: {
-    marginTop: 20,
+    marginTop: 12,
     paddingHorizontal: 16,
   },
   sectionTitle: {

@@ -147,7 +147,7 @@ export const CouponFormScreen = ({ route, navigation }: Props) => {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.bg },
   flex: { flex: 1 },
-  container: { flex: 1, backgroundColor: C.bg, padding: 16 },
+  container: { flex: 1, backgroundColor: C.bg, paddingHorizontal: 16, paddingTop: 0, paddingBottom: 16 },
   title: { color: C.text, fontSize: 24, fontWeight: '800' },
   subtitle: { color: C.muted, fontSize: 12, marginTop: 2, marginBottom: 16 },
   loaderWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },

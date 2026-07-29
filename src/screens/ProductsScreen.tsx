@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 8,
   },
   headerTitle: { fontSize: 22, fontWeight: '800', color: C.text },
   headerSub: { fontSize: 12, color: C.muted, marginTop: 2 },
@@ -345,7 +345,7 @@ const styles = StyleSheet.create({
   emptySub: { color: C.muted, fontSize: 13 },
 
   // Product grid
-  listContent: { paddingHorizontal: 8, paddingTop: 10, paddingBottom: 20 },
+  listContent: { paddingHorizontal: 8, paddingTop: 8, paddingBottom: 20 },
   row: { justifyContent: 'space-between', marginBottom: 12, paddingHorizontal: 8 },
   productWrapper: { width: '48%' },
   productCard: {

@@ -130,7 +130,7 @@ export const CouponListScreen = ({ navigation }: Props) => {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.bg },
-  container: { flex: 1, backgroundColor: C.bg, padding: 16 },
+  container: { flex: 1, backgroundColor: C.bg, paddingHorizontal: 16, paddingTop: 0, paddingBottom: 16 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   title: { color: C.text, fontSize: 24, fontWeight: '800' },
   subtitle: { color: C.muted, fontSize: 12, marginTop: 2 },
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
   },
   addBtnText: { color: '#fff', fontWeight: '800' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  list: { paddingTop: 12, gap: 10 },
+  list: { paddingTop: 8, gap: 10 },
   empty: { color: C.muted, textAlign: 'center', marginTop: 30 },
   card: {
     backgroundColor: C.surface,

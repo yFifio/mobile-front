@@ -275,7 +275,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingTop: 16,
+    paddingTop: 8,
     paddingBottom: 8,
   },
   headerTitle: { fontSize: 22, fontWeight: '800', color: C.text },
@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
   bannerCount: { fontSize: 11, color: C.muted, marginTop: 2 },
 
   // Sections
-  section: { paddingHorizontal: 16, marginTop: 20 },
+  section: { paddingHorizontal: 16, marginTop: 12 },
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -406,7 +406,7 @@ const styles = StyleSheet.create({
   // CTA
   cta: {
     marginHorizontal: 16,
-    marginTop: 24,
+    marginTop: 16,
     backgroundColor: C.primary,
     borderRadius: 12,
     paddingVertical: 14,

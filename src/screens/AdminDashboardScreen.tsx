@@ -151,7 +151,7 @@ export const AdminDashboardScreen = ({ navigation }: Props) => {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.bg },
-  container: { flexGrow: 1, backgroundColor: C.bg, padding: 16 },
+  container: { flexGrow: 1, backgroundColor: C.bg, paddingHorizontal: 16, paddingTop: 0, paddingBottom: 16 },
   centerBlock: { flex: 1, justifyContent: 'center' },
   title: { color: C.text, fontSize: 26, fontWeight: '800', textAlign: 'center' },
   subtitle: { color: C.muted, fontSize: 13, marginTop: 2, marginBottom: 16, textAlign: 'center' },
@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
   },
   cardLabel: { color: C.muted, fontSize: 12, marginBottom: 8 },
   cardValue: { color: C.text, fontSize: 28, fontWeight: '800' },
-  actionsWrap: { marginTop: 18, alignSelf: 'stretch' },
+  actionsWrap: { marginTop: 12, alignSelf: 'stretch' },
   primaryBtn: {
     backgroundColor: C.primary,
     borderRadius: 10,

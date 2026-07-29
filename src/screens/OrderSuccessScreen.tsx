@@ -108,7 +108,7 @@ export const OrderSuccessScreen = ({ route, navigation }: Props) => {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.bg },
-  container: { flex: 1, backgroundColor: C.bg, padding: 16, justifyContent: 'center' },
+  container: { flex: 1, backgroundColor: C.bg, paddingHorizontal: 16, paddingVertical: 12, justifyContent: 'center' },
   center: { alignItems: 'center', gap: 10 },
   subtle: { color: C.muted },
   card: {

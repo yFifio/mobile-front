@@ -93,13 +93,14 @@ const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
     justifyContent: 'center',
-    padding: 24,
+    paddingHorizontal: 20,
+    paddingVertical: 16,
   },
   title: {
     fontSize: 28,
     fontWeight: '700',
     color: '#f5f5f5',
-    marginBottom: 32,
+    marginBottom: 24,
     textAlign: 'center',
   },
   input: {
@@ -126,6 +127,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontSize: 16,
   },
-  link: { marginTop: 24, alignItems: 'center' },
+  link: { marginTop: 20, alignItems: 'center' },
   linkText: { color: '#d946ef', fontSize: 14 },
 });

@@ -251,8 +251,8 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.bg },
   flex: { flex: 1 },
   container: { flex: 1, backgroundColor: C.bg },
-  content: { padding: 16, paddingBottom: 28 },
-  title: { color: C.text, fontSize: 24, fontWeight: '800', marginBottom: 14 },
+  content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 28 },
+  title: { color: C.text, fontSize: 24, fontWeight: '800', marginBottom: 12 },
   card: {
     backgroundColor: C.surface,
     borderColor: C.border,
