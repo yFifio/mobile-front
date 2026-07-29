@@ -32,7 +32,7 @@ const C = {
   danger: '#ef4444',
 };
 
-export const CategoryListScreen = ({ navigation }: Props) => {
+export const CategoryListScreen = ({ navigation, route }: Props) => {
   const [loading, setLoading] = useState(true);
   const [categories, setCategories] = useState<Category[]>([]);
 
@@ -54,6 +54,13 @@ export const CategoryListScreen = ({ navigation }: Props) => {
     return unsubscribe;
   }, [fetchCategories, navigation]);
 
+  // Recarrega quando volta do formulário
+  useEffect(() => {
+    if (route && route.params && route.params.refreshTimestamp) {
+      fetchCategories();
+    }
+  }, [route, fetchCategories]);
+
   const handleDelete = (id: number) => {
     Alert.alert('Excluir categoria', 'Tem certeza que deseja excluir esta categoria?', [
       { text: 'Cancelar', style: 'cancel' },
@@ -63,7 +70,8 @@ export const CategoryListScreen = ({ navigation }: Props) => {
         onPress: async () => {
           try {
             await apiRequest(`/categories/${id}`, { method: 'DELETE' });
-            setCategories((prev) => prev.filter((item) => item.id !== id));
+            // Recarrega a lista após deletar
+            await fetchCategories();
           } catch (error) {
             Alert.alert('Erro', error instanceof Error ? error.message : 'Não foi possível excluir.');
           }

@@ -82,7 +82,13 @@ export const CategoryFormScreen = ({ route, navigation }: Props) => {
       }
 
       Alert.alert('Sucesso', isEdit ? 'Categoria atualizada.' : 'Categoria criada.');
-      navigation.goBack();
+      // Força o parent screen a recarregar antes de voltar
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (navigation.getParent() as any)?.setParams({ refreshTimestamp: Date.now() });
+      // Pequeño delay para garantir que a mudança de params foi registrada
+      setTimeout(() => {
+        navigation.goBack();
+      }, 100);
     } catch (error) {
       Alert.alert('Erro', error instanceof Error ? error.message : 'Falha ao salvar categoria.');
     } finally {

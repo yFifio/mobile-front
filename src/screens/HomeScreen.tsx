@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { HomeStackParamList } from '../types/navigation';
 import { useAllProducts, useCategories } from '../hooks/useProducts';
@@ -93,19 +94,19 @@ export const HomeScreen = ({ navigation }: Props) => {
   const { digital, physical, featured, isLoading, refetch } = useAllProducts();
   const { data: categories } = useCategories();
 
+  useFocusEffect(
+    React.useCallback(() => {
+      refetch();
+    }, [refetch]),
+  );
+
   const addItem = useCart((state) => state.addItem);
-  const getTotalItems = useCart((state) => state.getTotalItems);
 
   const handleAddToCart = (product: Product) => addItem(product);
 
   const goToProducts = (tab?: 'digital' | 'physical') => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (navigation.getParent() as any)?.navigate('ProductsTab', { tab });
-  };
-
-  const goToCart = () => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (navigation.getParent() as any)?.navigate('CartTab');
   };
 
   return (
@@ -118,14 +119,6 @@ export const HomeScreen = ({ navigation }: Props) => {
             <Text style={styles.headerTitle}>Colorir & Brincar</Text>
             <Text style={styles.headerSubtitle}>Livros para colorir e muito mais</Text>
           </View>
-          <Pressable style={styles.cartBtn} onPress={goToCart}>
-            <Text style={styles.cartEmoji}>🛒</Text>
-            {getTotalItems() > 0 && (
-              <View style={styles.cartBadge}>
-                <Text style={styles.cartBadgeText}>{getTotalItems()}</Text>
-              </View>
-            )}
-          </Pressable>
         </View>
 
         {/* ── Barra de busca (atalho para ProductsScreen) ─────────────── */}
@@ -280,21 +273,6 @@ const styles = StyleSheet.create({
   },
   headerTitle: { fontSize: 22, fontWeight: '800', color: C.text },
   headerSubtitle: { fontSize: 12, color: C.muted, marginTop: 6 },
-  cartBtn: { position: 'relative', padding: 12 },
-  cartEmoji: { fontSize: 28 },
-  cartBadge: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    backgroundColor: C.danger,
-    borderRadius: 10,
-    minWidth: 20,
-    height: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 4,
-  },
-  cartBadgeText: { color: '#fff', fontSize: 11, fontWeight: '700' },
 
   // Search
   searchBar: {

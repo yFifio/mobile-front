@@ -41,7 +41,7 @@ const C = {
 
 const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
-export const ProductListScreen = ({ navigation }: Props) => {
+export const ProductListScreen = ({ navigation, route }: Props) => {
   const [loading, setLoading] = useState(true);
   const [products, setProducts] = useState<Product[]>([]);
   const [search, setSearch] = useState('');
@@ -63,6 +63,13 @@ export const ProductListScreen = ({ navigation }: Props) => {
     const unsubscribe = navigation.addListener('focus', fetchProducts);
     return unsubscribe;
   }, [fetchProducts, navigation]);
+
+  // Recarrega quando volta do formulário
+  useEffect(() => {
+    if (route && route.params && route.params.refreshTimestamp) {
+      fetchProducts();
+    }
+  }, [route, fetchProducts]);
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -89,7 +96,8 @@ export const ProductListScreen = ({ navigation }: Props) => {
               { method: 'DELETE' },
             );
 
-            setProducts((prev) => prev.filter((p) => p.id !== product.id));
+            // Recarrega a lista após deletar
+            await fetchProducts();
 
             if (result?.action === 'deactivated') {
               Alert.alert('Produto desativado', 'Este produto foi desativado por possuir vínculos.');

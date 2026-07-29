@@ -133,7 +133,8 @@ export const CheckoutScreen = ({ navigation }: Props) => {
       } = {
         items: items.map((item) => {
           const discount = item.product.discount_percent || 0;
-          const unitPrice = Number((item.product.price * (1 - discount / 100)).toFixed(2));
+          const price = item.product.price ?? 0;
+          const unitPrice = Number((price * (1 - discount / 100)).toFixed(2));
           return {
             productId: item.product.id,
             productName: item.product.name,

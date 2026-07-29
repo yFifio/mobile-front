@@ -43,9 +43,9 @@ export type ProfileStackParamList = {
 // ─── Admin Stack (separado) ───────────────────────────────────────────────────
 export type AdminStackParamList = {
   AdminDashboard: undefined;
-  AdminCategoryList: undefined;
+  AdminCategoryList: { refreshTimestamp?: number } | undefined;
   AdminCategoryForm: { categoryId?: number } | undefined;
-  AdminProductList: undefined;
+  AdminProductList: { refreshTimestamp?: number } | undefined;
   AdminProductForm: { productId?: number } | undefined;
   AdminOrders: undefined;
   AdminCoupons: undefined;

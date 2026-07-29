@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ProductsStackParamList } from '../types/navigation';
 import { useProducts, useCategories } from '../hooks/useProducts';
@@ -47,8 +48,13 @@ export const ProductsScreen = ({ route }: Props) => {
   const { data: products, isLoading, error, refetch } = useProducts(activeTab);
   const { data: categories } = useCategories();
 
+  useFocusEffect(
+    React.useCallback(() => {
+      refetch();
+    }, [refetch]),
+  );
+
   const addItem = useCart((state) => state.addItem);
-  const getTotalItems = useCart((state) => state.getTotalItems);
 
   // Categorias de livro vindas dos produtos e da API, sem duplicatas
   const bookCategories = useMemo(() => {
@@ -145,14 +151,6 @@ export const ProductsScreen = ({ route }: Props) => {
               <Text style={styles.headerSub}>
                 {filtered.length} {filtered.length === 1 ? 'resultado' : 'resultados'}
               </Text>
-            ) : null}
-          </View>
-          <View style={styles.cartBtn}>
-            <Text style={styles.cartEmoji}>🛒</Text>
-            {getTotalItems() > 0 ? (
-              <View style={styles.cartBadge}>
-                <Text style={styles.cartBadgeText}>{getTotalItems()}</Text>
-              </View>
             ) : null}
           </View>
         </View>
@@ -267,21 +265,6 @@ const styles = StyleSheet.create({
   },
   headerTitle: { fontSize: 22, fontWeight: '800', color: C.text },
   headerSub: { fontSize: 12, color: C.muted, marginTop: 6 },
-  cartBtn: { position: 'relative', padding: 12 },
-  cartEmoji: { fontSize: 26 },
-  cartBadge: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    backgroundColor: C.danger,
-    borderRadius: 10,
-    minWidth: 18,
-    height: 18,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 3,
-  },
-  cartBadgeText: { color: '#fff', fontSize: 10, fontWeight: '700' },
 
   // Search
   searchBox: {

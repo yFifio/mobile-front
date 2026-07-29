@@ -26,16 +26,21 @@ export const CartScreen = ({ navigation }: Props) => {
   const getTotalItems = useCart((state) => state.getTotalItems);
   const clearCart = useCart((state) => state.clearCart);
 
-  const formatPrice = (price: number) => {
+  const validItems = items.filter((item) => item?.product);
+
+  const formatPrice = (price: number | undefined) => {
+    if (price === undefined || price === null || Number.isNaN(Number(price))) {
+      return 'R$ 0,00';
+    }
     return new Intl.NumberFormat('pt-BR', {
       style: 'currency',
       currency: 'BRL',
-    }).format(price);
+    }).format(Number(price));
   };
 
   const totalPrice = getTotalPrice();
 
-  if (items.length === 0) {
+  if (validItems.length === 0) {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.emptyContainer}>
@@ -59,12 +64,13 @@ export const CartScreen = ({ navigation }: Props) => {
 
       {/* Items List */}
       <FlatList
-        data={items}
+        data={validItems}
         keyExtractor={(item) => item.product.id.toString()}
         contentContainerStyle={styles.listContent}
         renderItem={({ item }) => {
           const discount = item.product.discount_percent || 0;
-          const unitPrice = item.product.price * (1 - discount / 100);
+          const price = Number(item.product.price) || 0;
+          const unitPrice = price * (1 - discount / 100);
           const subtotal = unitPrice * item.quantity;
 
           return (
@@ -89,7 +95,7 @@ export const CartScreen = ({ navigation }: Props) => {
                   {discount > 0 ? (
                     <>
                       <Text style={styles.itemOriginalPrice}>
-                        R$ {item.product.price.toFixed(2)}
+                        R$ {price.toFixed(2)}
                       </Text>
                       <Text style={styles.itemPrice}>{formatPrice(unitPrice)}</Text>
                     </>

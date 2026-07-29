@@ -63,7 +63,7 @@ const sharedHeaderOptions: NativeStackNavigationOptions = {
 // ─── AuthNavigator ────────────────────────────────────────────────────────────
 
 const AuthNavigator = () => (
-  <AuthStack.Navigator screenOptions={{ headerShown: false }}>
+  <AuthStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
     <AuthStack.Screen name="Login" component={LoginScreen} />
     <AuthStack.Screen name="Register" component={RegisterScreen} />
   </AuthStack.Navigator>
@@ -72,19 +72,19 @@ const AuthNavigator = () => (
 // ─── Stacks filhos das tabs ───────────────────────────────────────────────────
 
 const HomeNavigator = () => (
-  <HomeStack.Navigator screenOptions={{ headerShown: false }}>
+  <HomeStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
     <HomeStack.Screen name="Home" component={HomeScreen} />
   </HomeStack.Navigator>
 );
 
 const ProductsNavigator = () => (
-  <ProductsStack.Navigator screenOptions={{ headerShown: false }}>
+  <ProductsStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
     <ProductsStack.Screen name="Products" component={ProductsScreen} />
   </ProductsStack.Navigator>
 );
 
 const CartNavigator = () => (
-  <CartStack.Navigator screenOptions={{ headerShown: false }}>
+  <CartStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
     <CartStack.Screen name="Cart" component={CartScreen} />
     <CartStack.Screen name="Checkout" component={CheckoutScreen} />
     <CartStack.Screen name="OrderSuccess" component={OrderSuccessScreen} />
@@ -92,20 +92,20 @@ const CartNavigator = () => (
 );
 
 const OrdersNavigator = () => (
-  <OrdersStack.Navigator screenOptions={{ headerShown: false }}>
+  <OrdersStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
     <OrdersStack.Screen name="MyOrders" component={MyOrdersScreen} />
     <OrdersStack.Screen name="MyDownloads" component={MyDownloadsScreen} />
   </OrdersStack.Navigator>
 );
 
 const ProfileNavigator = () => (
-  <ProfileStack.Navigator screenOptions={{ headerShown: false }}>
+  <ProfileStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
     <ProfileStack.Screen name="Profile" component={ProfileScreen} />
   </ProfileStack.Navigator>
 );
 
 const AdminNavigator = () => (
-  <AdminStack.Navigator screenOptions={{ headerShown: false }}>
+  <AdminStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
     <AdminStack.Screen name="AdminDashboard" component={AdminDashboardScreen} />
     <AdminStack.Screen name="AdminCategoryList" component={CategoryListScreen} />
     <AdminStack.Screen name="AdminCategoryForm" component={CategoryFormScreen} />
@@ -121,6 +121,7 @@ const AdminNavigator = () => (
 
 const AppNavigator = ({ isAdmin }: { isAdmin: boolean }) => (
   <AppTabs.Navigator
+    id={undefined}
     screenOptions={{
       headerShown: false,
       tabBarStyle: {
@@ -188,7 +189,7 @@ export const Navigation = () => {
 
   return (
     <NavigationContainer>
-      <RootStack.Navigator screenOptions={{ headerShown: false }}>
+      <RootStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
         {user === null ? (
           <RootStack.Screen name="Auth" component={AuthNavigator} />
         ) : (
