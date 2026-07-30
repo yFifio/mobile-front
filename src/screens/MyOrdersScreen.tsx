@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  Alert,
   ActivityIndicator,
   FlatList,
   Image,
@@ -10,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { OrdersStackParamList } from '../types/navigation';
 import { apiRequest } from '../lib/api';
@@ -32,7 +34,8 @@ type ApiOrder = {
   id: number | string;
   status: 'pending' | 'paid' | 'shipped' | 'delivered' | 'cancelled';
   total_price: number;
-  created_at: string;
+  created_at?: string;
+  createdAt?: string;
   order_items: ApiOrderItem[];
 };
 
@@ -61,23 +64,40 @@ export const MyOrdersScreen = ({ navigation }: Props) => {
   const [refreshing, setRefreshing] = useState(false);
   const [orders, setOrders] = useState<ApiOrder[]>([]);
 
+  const extractOrderDate = (order: ApiOrder) => order.created_at || order.createdAt || '';
+
   const fetchOrders = useCallback(async () => {
-    if (!user) return;
+    if (!user) {
+      setOrders([]);
+      setLoading(false);
+      setRefreshing(false);
+      return;
+    }
+
     try {
-      const data = await apiRequest<ApiOrder[] | { data?: ApiOrder[]; rows?: ApiOrder[] }>(
-        `/orders?userId=${user.id}`,
+      const data = await apiRequest<ApiOrder[] | { data?: ApiOrder[]; rows?: ApiOrder[]; orders?: ApiOrder[] }>(
+        '/orders',
       );
-      const list = Array.isArray(data) ? data : data.data || data.rows || [];
+      const list = Array.isArray(data) ? data : data.data || data.rows || data.orders || [];
       setOrders(list);
+    } catch (error) {
+      Alert.alert('Erro', error instanceof Error ? error.message : 'Falha ao carregar pedidos.');
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
   }, [user]);
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     fetchOrders();
-  }, [fetchOrders]);
+  }, [fetchOrders]));
+
+  useEffect(() => {
+    if (!user) {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, [user]);
 
   const hasOrders = orders.length > 0;
 
@@ -123,7 +143,7 @@ export const MyOrdersScreen = ({ navigation }: Props) => {
                   <Text style={styles.orderId}>Pedido #{item.id}</Text>
                   <Text style={styles.status}>{STATUS_LABEL[item.status]}</Text>
                 </View>
-                <Text style={styles.date}>Criado em {new Date(item.created_at).toLocaleDateString('pt-BR')}</Text>
+                <Text style={styles.date}>Criado em {new Date(extractOrderDate(item)).toLocaleDateString('pt-BR')}</Text>
 
                 <View style={styles.itemsWrap}>
                   {item.order_items?.slice(0, 3).map((orderItem) => (

@@ -97,7 +97,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
 
         // Valida/refresca o usuário na API
-        const data = await apiRequest<{ user: User }>('/users/me');
+        const data = await apiRequest<{ user: User }>('/users/me', { suppressErrorLog: true });
         const freshUser = data.user;
         await AsyncStorage.setItem(STORAGE_USER_KEY, JSON.stringify(freshUser));
         setUser(freshUser);
