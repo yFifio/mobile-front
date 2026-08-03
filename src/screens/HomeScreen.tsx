@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -43,40 +43,46 @@ const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' 
 
 const ProductCard = ({
   item,
-  onPress,
+  onView,
+  onAdd,
+  isAdding,
 }: {
   item: Product;
-  onPress: (p: Product) => void;
+  onView: (p: Product) => void;
+  onAdd: (p: Product) => void;
+  isAdding: boolean;
 }) => {
   const finalPrice = item.discount_percent
     ? item.price * (1 - item.discount_percent / 100)
     : item.price;
 
   return (
-    <Pressable style={styles.card} onPress={() => onPress(item)}>
-      {item.image_url ? (
-        <Image source={{ uri: item.image_url }} style={styles.cardImage} resizeMode="cover" />
-      ) : (
-        <View style={styles.cardImagePlaceholder}>
-          <MaterialCommunityIcons
-            name={item.category === 'digital' ? 'cellphone' : 'package-variant-closed'}
-            size={36}
-            color={C.muted}
-          />
-        </View>
-      )}
+    <View style={styles.card}>
+      <Pressable onPress={() => onView(item)}>
+        {item.image_url ? (
+          <Image source={{ uri: item.image_url }} style={styles.cardImage} resizeMode="cover" />
+        ) : (
+          <View style={styles.cardImagePlaceholder}>
+            <MaterialCommunityIcons
+              name={item.category === 'digital' ? 'cellphone' : 'package-variant-closed'}
+              size={36}
+              color={C.muted}
+            />
+          </View>
+        )}
 
-      {item.discount_percent ? (
-        <View style={styles.discountBadge}>
-          <Text style={styles.discountText}>-{item.discount_percent}%</Text>
-        </View>
-      ) : null}
+        {item.discount_percent ? (
+          <View style={styles.discountBadge}>
+            <Text style={styles.discountText}>-{item.discount_percent}%</Text>
+          </View>
+        ) : null}
 
-      {item.is_featured ? (
-        <View style={styles.featuredBadge}>
-          <Text style={styles.featuredBadgeText}>⭐</Text>
-        </View>
-      ) : null}
+        {item.is_featured ? (
+          <View style={styles.featuredBadge}>
+            <Text style={styles.featuredBadgeText}>⭐</Text>
+          </View>
+        ) : null}
+      </Pressable>
 
       <View style={styles.cardBody}>
         <Text style={styles.cardName} numberOfLines={2}>{item.name}</Text>
@@ -87,7 +93,24 @@ const ProductCard = ({
           ) : null}
         </View>
       </View>
-    </Pressable>
+
+      <Pressable
+        style={[styles.cardAction, isAdding && styles.cardActionAdding]}
+        onPress={() => onAdd(item)}
+        disabled={isAdding}
+      >
+        {isAdding ? (
+          <View style={styles.cardActionLoading}>
+            <ActivityIndicator size="small" color="#fff" />
+            <Text numberOfLines={1} style={[styles.cardActionText, styles.cardActionLoadingText]}>
+              Adicionando
+            </Text>
+          </View>
+        ) : (
+          <Text style={styles.cardActionText}>Adicionar</Text>
+        )}
+      </Pressable>
+    </View>
   );
 };
 
@@ -104,8 +127,24 @@ export const HomeScreen = ({ navigation }: Props) => {
   );
 
   const addItem = useCart((state) => state.addItem);
+  const [addingProductId, setAddingProductId] = useState<number | null>(null);
 
-  const handleAddToCart = (product: Product) => addItem(product);
+  const handleAddToCart = (product: Product) => {
+    if (addingProductId === product.id) return;
+    setAddingProductId(product.id);
+    setTimeout(() => {
+      addItem(product);
+      setAddingProductId(null);
+    }, 180);
+  };
+
+  const openProduct = (product: Product) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (navigation.getParent() as any)?.navigate('ProductsTab', {
+      screen: 'ProductDetail',
+      params: { productId: product.id },
+    });
+  };
 
   const goToProducts = (tab?: 'digital' | 'physical') => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -205,7 +244,12 @@ export const HomeScreen = ({ navigation }: Props) => {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.hList}
               renderItem={({ item }) => (
-                <ProductCard item={item} onPress={handleAddToCart} />
+                <ProductCard
+                  item={item}
+                  onView={openProduct}
+                  onAdd={handleAddToCart}
+                  isAdding={addingProductId === item.id}
+                />
               )}
             />
           </View>
@@ -230,7 +274,12 @@ export const HomeScreen = ({ navigation }: Props) => {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.hList}
               renderItem={({ item }) => (
-                <ProductCard item={item} onPress={handleAddToCart} />
+                <ProductCard
+                  item={item}
+                  onView={openProduct}
+                  onAdd={handleAddToCart}
+                  isAdding={addingProductId === item.id}
+                />
               )}
             />
           </View>
@@ -255,7 +304,12 @@ export const HomeScreen = ({ navigation }: Props) => {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.hList}
               renderItem={({ item }) => (
-                <ProductCard item={item} onPress={handleAddToCart} />
+                <ProductCard
+                  item={item}
+                  onView={openProduct}
+                  onAdd={handleAddToCart}
+                  isAdding={addingProductId === item.id}
+                />
               )}
             />
           </View>
@@ -398,6 +452,20 @@ const styles = StyleSheet.create({
     color: C.muted,
     textDecorationLine: 'line-through',
   },
+  cardAction: {
+    marginHorizontal: 12,
+    marginBottom: 12,
+    borderRadius: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 8,
+    alignItems: 'center',
+    backgroundColor: C.primary,
+    minHeight: 40,
+  },
+  cardActionAdding: { opacity: 0.82 },
+  cardActionLoading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, width: '100%' },
+  cardActionText: { color: '#fff', fontWeight: '800', fontSize: 12, textAlign: 'center' },
+  cardActionLoadingText: { flexShrink: 1 },
 
   // CTA
   cta: {
