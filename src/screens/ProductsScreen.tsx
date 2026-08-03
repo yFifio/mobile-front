@@ -39,12 +39,13 @@ const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' 
 
 // ─── Tela ─────────────────────────────────────────────────────────────────────
 
-export const ProductsScreen = ({ route }: Props) => {
+export const ProductsScreen = ({ route, navigation }: Props) => {
   const initialTab = (route.params as { tab?: 'digital' | 'physical' } | undefined)?.tab ?? 'digital';
 
   const [activeTab, setActiveTab] = useState<'digital' | 'physical'>(initialTab);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [addingProductId, setAddingProductId] = useState<number | null>(null);
 
   const { data: products, isLoading, error, refetch } = useProducts(activeTab);
   const { data: categories } = useCategories();
@@ -81,66 +82,87 @@ export const ProductsScreen = ({ route }: Props) => {
     setSearchQuery('');
   };
 
-  const handleAddToCart = (product: Product) => addItem(product);
+  const handleAddToCart = (product: Product) => {
+    if (addingProductId === product.id) return;
+    setAddingProductId(product.id);
+    setTimeout(() => {
+      addItem(product);
+      setAddingProductId(null);
+    }, 180);
+  };
 
   // ─── Render item de produto ────────────────────────────────────────────────
 
   const renderProduct = ({ item }: { item: Product }) => {
     const discount = item.discount_percent ?? 0;
     const finalPrice = item.price * (1 - discount / 100);
+    const isAdding = addingProductId === item.id;
 
     return (
       <View style={styles.productWrapper}>
-        <Pressable style={styles.productCard} onPress={() => handleAddToCart(item)}>
-          {/* Imagem */}
-          {item.image_url ? (
-            <Image source={{ uri: item.image_url }} style={styles.productImage} resizeMode="cover" />
-          ) : (
-            <View style={styles.productImagePlaceholder}>
-              <MaterialCommunityIcons
-                name={item.category === 'digital' ? 'cellphone' : 'package-variant-closed'}
-                size={34}
-                color={C.muted}
-              />
-            </View>
-          )}
+        <View style={styles.productCard}>
+          <Pressable onPress={() => navigation.navigate('ProductDetail', { productId: item.id })}>
+            {/* Imagem */}
+            {item.image_url ? (
+              <Image source={{ uri: item.image_url }} style={styles.productImage} resizeMode="cover" />
+            ) : (
+              <View style={styles.productImagePlaceholder}>
+                <MaterialCommunityIcons
+                  name={item.category === 'digital' ? 'cellphone' : 'package-variant-closed'}
+                  size={34}
+                  color={C.muted}
+                />
+              </View>
+            )}
 
-          {/* Badges */}
-          {discount > 0 ? (
-            <View style={styles.discountBadge}>
-              <Text style={styles.discountBadgeText}>-{discount}%</Text>
-            </View>
-          ) : null}
-          {item.is_featured ? (
-            <View style={styles.starBadge}>
-              <Text style={{ fontSize: 10 }}>⭐</Text>
-            </View>
-          ) : null}
+            {/* Badges */}
+            {discount > 0 ? (
+              <View style={styles.discountBadge}>
+                <Text style={styles.discountBadgeText}>-{discount}%</Text>
+              </View>
+            ) : null}
+            {item.is_featured ? (
+              <View style={styles.starBadge}>
+                <Text style={{ fontSize: 10 }}>⭐</Text>
+              </View>
+            ) : null}
 
-          {/* Info */}
-          <View style={styles.productInfo}>
-            <View style={styles.productTop}>
-              <Text style={styles.productName} numberOfLines={2}>{item.name}</Text>
-              <Text
-                style={[styles.bookCategory, !item.book_category && styles.bookCategoryHidden]}
-                numberOfLines={1}
-              >
-                {item.book_category || 'Categoria'}
-              </Text>
+            {/* Info */}
+            <View style={styles.productInfo}>
+              <View style={styles.productTop}>
+                <Text style={styles.productName} numberOfLines={2}>{item.name}</Text>
+                <Text
+                  style={[styles.bookCategory, !item.book_category && styles.bookCategoryHidden]}
+                  numberOfLines={1}
+                >
+                  {item.book_category || 'Categoria'}
+                </Text>
+              </View>
+              <View style={styles.priceRow}>
+                <Text style={styles.finalPrice}>{BRL.format(finalPrice)}</Text>
+                {discount > 0 ? (
+                  <Text style={styles.originalPrice}>{BRL.format(item.price)}</Text>
+                ) : null}
+              </View>
             </View>
-            <View style={styles.priceRow}>
-              <Text style={styles.finalPrice}>{BRL.format(finalPrice)}</Text>
-              {discount > 0 ? (
-                <Text style={styles.originalPrice}>{BRL.format(item.price)}</Text>
-              ) : null}
-            </View>
-          </View>
+          </Pressable>
 
           {/* Botão */}
-          <Pressable style={styles.addBtn} onPress={() => handleAddToCart(item)}>
-            <Text style={styles.addBtnText}>+ Carrinho</Text>
+          <Pressable
+            style={[styles.addBtn, isAdding && styles.addBtnAdding]}
+            onPress={() => handleAddToCart(item)}
+            disabled={isAdding}
+          >
+            {isAdding ? (
+              <View style={styles.addBtnLoadingRow}>
+                <ActivityIndicator size="small" color="#fff" />
+                <Text style={styles.addBtnText}>Adicionando...</Text>
+              </View>
+            ) : (
+              <Text style={styles.addBtnText}>+ Carrinho</Text>
+            )}
           </Pressable>
-        </Pressable>
+        </View>
       </View>
     );
   };
@@ -408,5 +430,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     minHeight: 36,
   },
+  addBtnAdding: { opacity: 0.82 },
+  addBtnLoadingRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   addBtnText: { color: '#fff', fontWeight: '700', fontSize: 12 },
 });

@@ -11,12 +11,18 @@ import { useAuth } from '../hooks/useAuth';
 
 import { HomeScreen } from '../screens/HomeScreen';
 import { ProductsScreen } from '../screens/ProductsScreen';
+import { ProductDetailScreen } from '../screens/ProductDetailScreen';
 import { CartScreen } from '../screens/CartScreen';
 import { CheckoutScreen } from '../screens/CheckoutScreen';
 import { OrderSuccessScreen } from '../screens/OrderSuccessScreen';
 import { MyOrdersScreen } from '../screens/MyOrdersScreen';
 import { MyDownloadsScreen } from '../screens/MyDownloadsScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
+import { ProfilePersonalDataScreen } from '../screens/ProfilePersonalDataScreen';
+import { ProfilePasswordScreen } from '../screens/ProfilePasswordScreen';
+import { ProfileFavoritesScreen } from '../screens/ProfileFavoritesScreen';
+import { ProfileNotificationsScreen } from '../screens/ProfileNotificationsScreen';
+import { ProfileTermsScreen } from '../screens/ProfileTermsScreen';
 import { AdminDashboardScreen } from '../screens/AdminDashboardScreen';
 import { CategoryListScreen } from '../screens/CategoryListScreen';
 import { CategoryFormScreen } from '../screens/CategoryFormScreen';
@@ -74,12 +80,14 @@ const AuthNavigator = () => (
 const HomeNavigator = () => (
   <HomeStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
     <HomeStack.Screen name="Home" component={HomeScreen} />
+    <HomeStack.Screen name="ProductDetail" component={ProductDetailScreen} />
   </HomeStack.Navigator>
 );
 
 const ProductsNavigator = () => (
   <ProductsStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
     <ProductsStack.Screen name="Products" component={ProductsScreen} />
+    <ProductsStack.Screen name="ProductDetail" component={ProductDetailScreen} />
   </ProductsStack.Navigator>
 );
 
@@ -101,6 +109,11 @@ const OrdersNavigator = () => (
 const ProfileNavigator = () => (
   <ProfileStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
     <ProfileStack.Screen name="Profile" component={ProfileScreen} />
+    <ProfileStack.Screen name="ProfilePersonalData" component={ProfilePersonalDataScreen} />
+    <ProfileStack.Screen name="ProfilePassword" component={ProfilePasswordScreen} />
+    <ProfileStack.Screen name="ProfileFavorites" component={ProfileFavoritesScreen} />
+    <ProfileStack.Screen name="ProfileNotifications" component={ProfileNotificationsScreen} />
+    <ProfileStack.Screen name="ProfileTerms" component={ProfileTermsScreen} />
   </ProfileStack.Navigator>
 );
 
