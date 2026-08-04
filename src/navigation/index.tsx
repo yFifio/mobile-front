@@ -1,6 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, View, StyleSheet } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
+import { Ionicons } from '@expo/vector-icons';
 import {
   createNativeStackNavigator,
   NativeStackNavigationOptions,
@@ -135,7 +136,7 @@ const AdminNavigator = () => (
 const AppNavigator = ({ isAdmin }: { isAdmin: boolean }) => (
   <AppTabs.Navigator
     id={undefined}
-    screenOptions={{
+    screenOptions={({ route }) => ({
       headerShown: false,
       tabBarStyle: {
         backgroundColor: '#2d2d44',
@@ -144,7 +145,33 @@ const AppNavigator = ({ isAdmin }: { isAdmin: boolean }) => (
       },
       tabBarActiveTintColor: '#d946ef',
       tabBarInactiveTintColor: '#888',
-    }}
+      tabBarIcon: ({ color, size, focused }) => {
+        let iconName: React.ComponentProps<typeof Ionicons>['name'] = 'ellipse-outline';
+
+        switch (route.name) {
+          case 'HomeTab':
+            iconName = focused ? 'home' : 'home-outline';
+            break;
+          case 'ProductsTab':
+            iconName = focused ? 'grid' : 'grid-outline';
+            break;
+          case 'CartTab':
+            iconName = focused ? 'cart' : 'cart-outline';
+            break;
+          case 'OrdersTab':
+            iconName = focused ? 'receipt' : 'receipt-outline';
+            break;
+          case 'ProfileTab':
+            iconName = focused ? 'person' : 'person-outline';
+            break;
+          case 'AdminTab':
+            iconName = focused ? 'settings' : 'settings-outline';
+            break;
+        }
+
+        return <Ionicons name={iconName} size={size} color={color} />;
+      },
+    })}
   >
     <AppTabs.Screen
       name="HomeTab"
