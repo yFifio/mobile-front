@@ -15,6 +15,7 @@ interface CategoryItem {
 
 interface CategoryListResponse {
   data?: CategoryItem[];
+  rows?: CategoryItem[];
 }
 
 // ─── useProducts ──────────────────────────────────────────────────────────────
@@ -93,17 +94,24 @@ export function useCategories() {
   const [data, setData] = useState<CategoryItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    apiRequest<CategoryListResponse | CategoryItem[]>('/categories')
-      .then((res) => {
-        const items = Array.isArray(res) ? res : (res.data ?? []);
-        setData(items);
-      })
-      .catch(() => setData([]))
-      .finally(() => setIsLoading(false));
+  const fetchCategories = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const res = await apiRequest<CategoryListResponse | CategoryItem[]>('/categories?limit=1000&offset=0');
+      const items = Array.isArray(res) ? res : (res.data ?? res.rows ?? []);
+      setData(items);
+    } catch {
+      setData([]);
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
 
-  return { data, isLoading };
+  useEffect(() => {
+    fetchCategories();
+  }, [fetchCategories]);
+
+  return { data, isLoading, refetch: fetchCategories };
 }
 
 // ─── useProduct ───────────────────────────────────────────────────────────────

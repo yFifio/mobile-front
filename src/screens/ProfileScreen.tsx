@@ -51,10 +51,6 @@ export const ProfileScreen = () => {
     navigation.navigate('ProfilePassword');
   };
 
-  const handleFavorites = () => {
-    navigation.navigate('ProfileFavorites');
-  };
-
   const handleNotifications = () => {
     navigation.navigate('ProfileNotifications');
   };
@@ -115,17 +111,6 @@ export const ProfileScreen = () => {
           <View style={styles.menuContent}>
             <Text style={styles.menuLabel}>Meus Pedidos</Text>
             <Text style={styles.menuDescription}>Histórico de compras</Text>
-          </View>
-          <Text style={styles.menuArrow}>›</Text>
-        </Pressable>
-
-        <Pressable style={styles.menuItem} onPress={handleFavorites}>
-          <View style={styles.menuIconContainer}>
-            <Text style={styles.menuIcon}>❤️</Text>
-          </View>
-          <View style={styles.menuContent}>
-            <Text style={styles.menuLabel}>Favoritos</Text>
-            <Text style={styles.menuDescription}>Produtos salvos</Text>
           </View>
           <Text style={styles.menuArrow}>›</Text>
         </Pressable>

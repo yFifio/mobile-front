@@ -118,12 +118,13 @@ const ProductCard = ({
 
 export const HomeScreen = ({ navigation }: Props) => {
   const { digital, physical, featured, isLoading, refetch } = useAllProducts();
-  const { data: categories } = useCategories();
+  const { data: categories, refetch: refetchCategories } = useCategories();
 
   useFocusEffect(
     React.useCallback(() => {
       refetch();
-    }, [refetch]),
+      refetchCategories();
+    }, [refetch, refetchCategories]),
   );
 
   const addItem = useCart((state) => state.addItem);

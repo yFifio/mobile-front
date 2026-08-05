@@ -56,16 +56,22 @@ const REQUEST_TIMEOUT_MS = 10000;
 
 let _preferredBaseUrl: string | null = null;
 
-const timeoutRequest = (url: string) =>
-  new Promise<Response>((_, reject) => {
-    setTimeout(() => {
+const fetchWithTimeout = async (url: string, init?: RequestInit) => {
+  return new Promise<Response>((resolve, reject) => {
+    const timeoutId = setTimeout(() => {
       reject(new Error(`Timeout após ${REQUEST_TIMEOUT_MS}ms em ${url}`));
     }, REQUEST_TIMEOUT_MS);
-  });
 
-const fetchWithTimeout = async (url: string, init?: RequestInit) => {
-  const fetchPromise = fetch(url, init);
-  return Promise.race([fetchPromise, timeoutRequest(url)]);
+    fetch(url, init)
+      .then((response) => {
+        clearTimeout(timeoutId);
+        resolve(response);
+      })
+      .catch((error) => {
+        clearTimeout(timeoutId);
+        reject(error);
+      });
+  });
 };
 
 const resolveBaseUrl = () => apiBaseCandidates[0];
