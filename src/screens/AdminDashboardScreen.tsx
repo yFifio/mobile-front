@@ -117,16 +117,16 @@ export const AdminDashboardScreen = ({ navigation }: Props) => {
           <View style={styles.actionsWrap}>
             <TouchableOpacity
               style={styles.primaryBtn}
-              onPress={() => navigation.navigate('AdminCategoryList')}
+              onPress={() => navigation.navigate('AdminProductList')}
             >
-              <Text style={styles.primaryBtnText}>Gerenciar Categorias</Text>
+              <Text style={styles.primaryBtnText}>Gerenciar Produtos</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               style={styles.secondaryBtn}
-              onPress={() => navigation.navigate('AdminProductList')}
+              onPress={() => navigation.navigate('AdminCategoryList')}
             >
-              <Text style={styles.secondaryBtnText}>Gerenciar Produtos</Text>
+              <Text style={styles.secondaryBtnText}>Gerenciar Categorias</Text>
             </TouchableOpacity>
 
             <TouchableOpacity

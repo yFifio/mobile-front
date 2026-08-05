@@ -2,7 +2,8 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
-import { AppTabParamList } from '../types/navigation';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { AppTabParamList, ProfileStackParamList } from '../types/navigation';
 import { useAuth } from '../hooks/useAuth';
 
 const COLORS = {
@@ -18,7 +19,8 @@ const COLORS = {
 };
 
 export const ProfileScreen = () => {
-  const navigation = useNavigation<BottomTabNavigationProp<AppTabParamList>>();
+  const navigation = useNavigation<NativeStackNavigationProp<ProfileStackParamList>>();
+  const tabNavigation = navigation.getParent<BottomTabNavigationProp<AppTabParamList>>();
   const { user, signOut } = useAuth();
 
   const handleSignOut = async () => {
@@ -38,11 +40,7 @@ export const ProfileScreen = () => {
       Alert.alert('Acesso', 'Faça login para visualizar seus dados pessoais.');
       return;
     }
-
-    Alert.alert(
-      'Dados Pessoais',
-      `Nome: ${user.nome}\nE-mail: ${user.email}\nCPF: ${user.cpf}`
-    );
+    navigation.navigate('ProfilePersonalData');
   };
 
   const handleChangePassword = () => {
@@ -50,27 +48,15 @@ export const ProfileScreen = () => {
       Alert.alert('Acesso', 'Faça login para alterar sua senha.');
       return;
     }
-
-    Alert.alert(
-      'Alterar Senha',
-      'A alteração de senha será disponibilizada em uma tela dedicada em breve.'
-    );
-  };
-
-  const handleFavorites = () => {
-    navigation.navigate('ProductsTab');
-    Alert.alert('Favoritos', 'Abra um produto e marque como favorito quando disponível.');
+    navigation.navigate('ProfilePassword');
   };
 
   const handleNotifications = () => {
-    Alert.alert('Notificações', 'Configurações de notificações serão adicionadas em breve.');
+    navigation.navigate('ProfileNotifications');
   };
 
   const handlePrivacyTerms = () => {
-    Alert.alert(
-      'Termos e Privacidade',
-      'Os termos de uso e política de privacidade serão publicados em breve.'
-    );
+    navigation.navigate('ProfileTerms');
   };
 
   return (
@@ -118,7 +104,7 @@ export const ProfileScreen = () => {
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Compras</Text>
         
-        <Pressable style={styles.menuItem} onPress={() => navigation.navigate('OrdersTab')}>
+        <Pressable style={styles.menuItem} onPress={() => tabNavigation?.navigate('OrdersTab')}>
           <View style={styles.menuIconContainer}>
             <Text style={styles.menuIcon}>🛒</Text>
           </View>
@@ -129,18 +115,7 @@ export const ProfileScreen = () => {
           <Text style={styles.menuArrow}>›</Text>
         </Pressable>
 
-        <Pressable style={styles.menuItem} onPress={handleFavorites}>
-          <View style={styles.menuIconContainer}>
-            <Text style={styles.menuIcon}>❤️</Text>
-          </View>
-          <View style={styles.menuContent}>
-            <Text style={styles.menuLabel}>Favoritos</Text>
-            <Text style={styles.menuDescription}>Produtos salvos</Text>
-          </View>
-          <Text style={styles.menuArrow}>›</Text>
-        </Pressable>
-
-        <Pressable style={styles.menuItem} onPress={() => navigation.navigate('OrdersTab', { screen: 'MyDownloads' } as never)}>
+        <Pressable style={styles.menuItem} onPress={() => tabNavigation?.navigate('OrdersTab', { screen: 'MyDownloads' } as never)}>
           <View style={styles.menuIconContainer}>
             <Text style={styles.menuIcon}>📥</Text>
           </View>

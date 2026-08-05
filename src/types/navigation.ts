@@ -38,6 +38,11 @@ export type OrdersStackParamList = {
 
 export type ProfileStackParamList = {
   Profile: undefined;
+  ProfilePersonalData: undefined;
+  ProfilePassword: undefined;
+  ProfileFavorites: undefined;
+  ProfileNotifications: undefined;
+  ProfileTerms: undefined;
 };
 
 // ─── Admin Stack (separado) ───────────────────────────────────────────────────

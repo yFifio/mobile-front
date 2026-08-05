@@ -54,19 +54,35 @@ const parseResponseBody = async (response: Response) => {
 
 const REQUEST_TIMEOUT_MS = 10000;
 
-const timeoutRequest = (url: string) =>
-  new Promise<Response>((_, reject) => {
-    setTimeout(() => {
-      reject(new Error(`Timeout após ${REQUEST_TIMEOUT_MS}ms em ${url}`));
-    }, REQUEST_TIMEOUT_MS);
-  });
+let _preferredBaseUrl: string | null = null;
 
 const fetchWithTimeout = async (url: string, init?: RequestInit) => {
-  const fetchPromise = fetch(url, init);
-  return Promise.race([fetchPromise, timeoutRequest(url)]);
+  return new Promise<Response>((resolve, reject) => {
+    const timeoutId = setTimeout(() => {
+      reject(new Error(`Timeout após ${REQUEST_TIMEOUT_MS}ms em ${url}`));
+    }, REQUEST_TIMEOUT_MS);
+
+    fetch(url, init)
+      .then((response) => {
+        clearTimeout(timeoutId);
+        resolve(response);
+      })
+      .catch((error) => {
+        clearTimeout(timeoutId);
+        reject(error);
+      });
+  });
 };
 
 const resolveBaseUrl = () => apiBaseCandidates[0];
+
+const orderedBaseCandidates = () => {
+  if (!_preferredBaseUrl) {
+    return apiBaseCandidates;
+  }
+
+  return [_preferredBaseUrl, ...apiBaseCandidates.filter((base) => base !== _preferredBaseUrl)];
+};
 
 const resolveApiOrigin = (baseUrl?: string | null) => {
   const base = baseUrl || resolveBaseUrl();
@@ -133,14 +149,25 @@ const normalizePayloadImageUrl = <T>(payload: T, baseUrl?: string): T => {
   }
 
   const obj = payload as Record<string, unknown>;
-  const cloned: Record<string, unknown> = { ...obj };
+  const cloned: Record<string, unknown> = {};
 
-  if ('image_url' in cloned) {
-    cloned.image_url = absolutizeImageUrl(cloned.image_url, baseUrl);
-  }
+  for (const [key, value] of Object.entries(obj)) {
+    if (key === 'image_url') {
+      cloned[key] = absolutizeImageUrl(value, baseUrl);
+      continue;
+    }
 
-  if (Array.isArray(cloned.data)) {
-    cloned.data = cloned.data.map((entry) => normalizePayloadImageUrl(entry, baseUrl));
+    if (Array.isArray(value)) {
+      cloned[key] = value.map((entry) => normalizePayloadImageUrl(entry, baseUrl));
+      continue;
+    }
+
+    if (value && typeof value === 'object') {
+      cloned[key] = normalizePayloadImageUrl(value, baseUrl);
+      continue;
+    }
+
+    cloned[key] = value;
   }
 
   return cloned as T;
@@ -151,10 +178,14 @@ type RequestResult<T> = {
   baseUrl: string;
 };
 
-const tryRequest = async <T = unknown>(endpoint: string, init?: RequestInit): Promise<RequestResult<T>> => {
+type ApiRequestOptions = RequestInit & {
+  suppressErrorLog?: boolean;
+};
+
+const tryRequest = async <T = unknown>(endpoint: string, init?: ApiRequestOptions): Promise<RequestResult<T>> => {
   const networkErrors: string[] = [];
 
-  for (const baseUrl of apiBaseCandidates) {
+  for (const baseUrl of orderedBaseCandidates()) {
     let response: Response;
     try {
       response = await fetchWithTimeout(`${baseUrl}${endpoint}`, init);
@@ -170,11 +201,14 @@ const tryRequest = async <T = unknown>(endpoint: string, init?: RequestInit): Pr
         () => ({} as { error?: string; message?: string; details?: string }),
       );
       const errorMsg = payload?.error || payload?.message || payload?.details || `Erro API: ${response.status}`;
-      console.error(`[API ERROR] ${response.status} ${endpoint}:`, errorMsg);
+      if (!init?.suppressErrorLog) {
+        console.error(`[API ERROR] ${response.status} ${endpoint}:`, errorMsg);
+      }
       throw new Error(errorMsg);
     }
 
     const payload = await parseResponseBody(response) as T;
+    _preferredBaseUrl = baseUrl;
     return { payload, baseUrl };
   }
 
@@ -204,17 +238,31 @@ export const api = {
 
 let _authToken: string | null = null;
 
+const normalizeToken = (token: string | null) => {
+  if (!token) return null;
+
+  const trimmedToken = token.trim();
+  const withoutBearer = trimmedToken.replace(/^Bearer\s+/i, '');
+
+  if ((withoutBearer.startsWith('"') && withoutBearer.endsWith('"')) || (withoutBearer.startsWith("'") && withoutBearer.endsWith("'"))) {
+    return withoutBearer.slice(1, -1).trim();
+  }
+
+  return withoutBearer;
+};
+
 export const setAuthToken = (token: string | null) => {
-  _authToken = token;
+  _authToken = normalizeToken(token);
 };
 
 export const apiRequest = async <T = unknown>(
   endpoint: string,
-  options: RequestInit = {},
+  options: ApiRequestOptions = {},
 ): Promise<T> => {
-  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
+  const { suppressErrorLog, ...requestInit } = options;
+  const isFormData = typeof FormData !== 'undefined' && requestInit.body instanceof FormData;
   const headers: Record<string, string> = {
-    ...(options.headers as Record<string, string>),
+    ...(requestInit.headers as Record<string, string>),
   };
 
   if (!isFormData) {
@@ -225,7 +273,7 @@ export const apiRequest = async <T = unknown>(
     headers['Authorization'] = `Bearer ${_authToken}`;
   }
 
-  const { payload, baseUrl } = await tryRequest<T>(endpoint, { ...options, headers });
+  const { payload, baseUrl } = await tryRequest<T>(endpoint, { ...requestInit, headers, suppressErrorLog });
   return normalizePayloadImageUrl(payload, baseUrl);
 };
 

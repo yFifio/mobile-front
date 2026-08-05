@@ -1,6 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, View, StyleSheet } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
+import { Ionicons } from '@expo/vector-icons';
 import {
   createNativeStackNavigator,
   NativeStackNavigationOptions,
@@ -11,12 +12,18 @@ import { useAuth } from '../hooks/useAuth';
 
 import { HomeScreen } from '../screens/HomeScreen';
 import { ProductsScreen } from '../screens/ProductsScreen';
+import { ProductDetailScreen } from '../screens/ProductDetailScreen';
 import { CartScreen } from '../screens/CartScreen';
 import { CheckoutScreen } from '../screens/CheckoutScreen';
 import { OrderSuccessScreen } from '../screens/OrderSuccessScreen';
 import { MyOrdersScreen } from '../screens/MyOrdersScreen';
 import { MyDownloadsScreen } from '../screens/MyDownloadsScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
+import { ProfilePersonalDataScreen } from '../screens/ProfilePersonalDataScreen';
+import { ProfilePasswordScreen } from '../screens/ProfilePasswordScreen';
+import { ProfileFavoritesScreen } from '../screens/ProfileFavoritesScreen';
+import { ProfileNotificationsScreen } from '../screens/ProfileNotificationsScreen';
+import { ProfileTermsScreen } from '../screens/ProfileTermsScreen';
 import { AdminDashboardScreen } from '../screens/AdminDashboardScreen';
 import { CategoryListScreen } from '../screens/CategoryListScreen';
 import { CategoryFormScreen } from '../screens/CategoryFormScreen';
@@ -74,12 +81,14 @@ const AuthNavigator = () => (
 const HomeNavigator = () => (
   <HomeStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
     <HomeStack.Screen name="Home" component={HomeScreen} />
+    <HomeStack.Screen name="ProductDetail" component={ProductDetailScreen} />
   </HomeStack.Navigator>
 );
 
 const ProductsNavigator = () => (
   <ProductsStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
     <ProductsStack.Screen name="Products" component={ProductsScreen} />
+    <ProductsStack.Screen name="ProductDetail" component={ProductDetailScreen} />
   </ProductsStack.Navigator>
 );
 
@@ -101,6 +110,11 @@ const OrdersNavigator = () => (
 const ProfileNavigator = () => (
   <ProfileStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
     <ProfileStack.Screen name="Profile" component={ProfileScreen} />
+    <ProfileStack.Screen name="ProfilePersonalData" component={ProfilePersonalDataScreen} />
+    <ProfileStack.Screen name="ProfilePassword" component={ProfilePasswordScreen} />
+    <ProfileStack.Screen name="ProfileFavorites" component={ProfileFavoritesScreen} />
+    <ProfileStack.Screen name="ProfileNotifications" component={ProfileNotificationsScreen} />
+    <ProfileStack.Screen name="ProfileTerms" component={ProfileTermsScreen} />
   </ProfileStack.Navigator>
 );
 
@@ -122,7 +136,7 @@ const AdminNavigator = () => (
 const AppNavigator = ({ isAdmin }: { isAdmin: boolean }) => (
   <AppTabs.Navigator
     id={undefined}
-    screenOptions={{
+    screenOptions={({ route }) => ({
       headerShown: false,
       tabBarStyle: {
         backgroundColor: '#2d2d44',
@@ -131,7 +145,33 @@ const AppNavigator = ({ isAdmin }: { isAdmin: boolean }) => (
       },
       tabBarActiveTintColor: '#d946ef',
       tabBarInactiveTintColor: '#888',
-    }}
+      tabBarIcon: ({ color, size, focused }) => {
+        let iconName: React.ComponentProps<typeof Ionicons>['name'] = 'ellipse-outline';
+
+        switch (route.name) {
+          case 'HomeTab':
+            iconName = focused ? 'home' : 'home-outline';
+            break;
+          case 'ProductsTab':
+            iconName = focused ? 'grid' : 'grid-outline';
+            break;
+          case 'CartTab':
+            iconName = focused ? 'cart' : 'cart-outline';
+            break;
+          case 'OrdersTab':
+            iconName = focused ? 'receipt' : 'receipt-outline';
+            break;
+          case 'ProfileTab':
+            iconName = focused ? 'person' : 'person-outline';
+            break;
+          case 'AdminTab':
+            iconName = focused ? 'settings' : 'settings-outline';
+            break;
+        }
+
+        return <Ionicons name={iconName} size={size} color={color} />;
+      },
+    })}
   >
     <AppTabs.Screen
       name="HomeTab"
