@@ -208,7 +208,7 @@ const AppNavigator = ({ isAdmin }: { isAdmin: boolean }) => (
   </AppTabs.Navigator>
 );
 
-// ─── Splash / loading ─────────────────────────────────────────────────────────
+
 
 const SplashScreen = () => (
   <View style={styles.splash}>
@@ -216,9 +216,6 @@ const SplashScreen = () => (
   </View>
 );
 
-// ─── RootNavigator ────────────────────────────────────────────────────────────
-// A troca de stack (Auth ↔ App) é feita automaticamente ao mudar `user`.
-// Não há redirecionamento explícito — o React Navigation gerencia a animação.
 
 export const Navigation = () => {
   const { user, isAdmin, isLoading } = useAuth();

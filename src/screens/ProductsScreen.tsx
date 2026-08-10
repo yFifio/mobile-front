@@ -21,7 +21,7 @@ import type { Product } from '../types';
 
 type Props = NativeStackScreenProps<ProductsStackParamList, 'Products'>;
 
-// ─── Design tokens ────────────────────────────────────────────────────────────
+
 const C = {
   bg: '#1a1a2e',
   surface: '#2d2d44',
@@ -37,7 +37,7 @@ const C = {
 
 const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
-// ─── Tela ─────────────────────────────────────────────────────────────────────
+
 
 export const ProductsScreen = ({ route, navigation }: Props) => {
   const initialTab = (route.params as { tab?: 'digital' | 'physical' } | undefined)?.tab ?? 'digital';
@@ -58,7 +58,7 @@ export const ProductsScreen = ({ route, navigation }: Props) => {
 
   const addItem = useCart((state) => state.addItem);
 
-  // Categorias de livro vindas dos produtos e da API, sem duplicatas
+
   const bookCategories = useMemo(() => {
     const fromApi = categories.map((c) => c.name);
     const fromProducts = products
