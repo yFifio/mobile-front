@@ -1,4 +1,4 @@
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
@@ -21,7 +21,7 @@ const COLORS = {
 export const ProfileScreen = () => {
   const navigation = useNavigation<NativeStackNavigationProp<ProfileStackParamList>>();
   const tabNavigation = navigation.getParent<BottomTabNavigationProp<AppTabParamList>>();
-  const { user, signOut } = useAuth();
+  const { user, signOut, canAccessAdmin, isAdmin, isInStoreView, enterAdminView, returnToStore } = useAuth();
 
   const handleSignOut = async () => {
     await signOut();
@@ -59,19 +59,60 @@ export const ProfileScreen = () => {
     navigation.navigate('ProfileTerms');
   };
 
+  const handleAdminMode = () => {
+    if (!canAccessAdmin) {
+      Alert.alert('Acesso restrito', 'Somente administradores podem acessar o painel administrativo.');
+      return;
+    }
+
+    if (isAdmin) {
+      returnToStore();
+      Alert.alert('Modo usuário ativado', 'Você voltou para a navegação da loja como usuário comum.');
+      return;
+    }
+
+    enterAdminView();
+    tabNavigation?.navigate('AdminTab');
+  };
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.background }}>
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       {/* Header Section */}
       <View style={styles.header}>
         <View style={styles.avatar}>
-          <Text style={styles.avatarText}>👤</Text>
+          {user?.avatar_url ? (
+            <Image source={{ uri: user.avatar_url }} style={styles.avatarImage} />
+          ) : (
+            <Text style={styles.avatarText}>👤</Text>
+          )}
         </View>
         <Text style={styles.title}>Meu Perfil</Text>
         <Text style={styles.subtitle}>
-          Gerencie sua conta e compras
+          {user ? `${user.nome} • ${user.email}` : 'Gerencie sua conta e compras'}
         </Text>
       </View>
+
+      {canAccessAdmin ? (
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Administrador</Text>
+
+          <Pressable style={styles.menuItem} onPress={handleAdminMode}>
+            <View style={styles.menuIconContainer}>
+              <Text style={styles.menuIcon}>{isAdmin ? '🏪' : '🛠️'}</Text>
+            </View>
+            <View style={styles.menuContent}>
+              <Text style={styles.menuLabel}>{isAdmin ? 'Entrar como usuário' : 'Entrar no painel admin'}</Text>
+              <Text style={styles.menuDescription}>
+                {isAdmin || !isInStoreView
+                  ? 'Oculta o painel administrativo e volta para a loja'
+                  : 'Mostra recursos administrativos para gerenciar a operação'}
+              </Text>
+            </View>
+            <Text style={styles.menuArrow}>›</Text>
+          </Pressable>
+        </View>
+      ) : null}
 
       {/* Account Section */}
       <View style={styles.section}>
@@ -191,6 +232,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 10,
+    overflow: 'hidden',
+  },
+  avatarImage: {
+    width: '100%',
+    height: '100%',
   },
   avatarText: {
     fontSize: 40,

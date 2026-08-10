@@ -1,5 +1,5 @@
 import React from 'react';
-import { ActivityIndicator, View, StyleSheet } from 'react-native';
+import { ActivityIndicator, View, StyleSheet, Text, Pressable } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import {
@@ -118,18 +118,44 @@ const ProfileNavigator = () => (
   </ProfileStack.Navigator>
 );
 
-const AdminNavigator = () => (
-  <AdminStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
-    <AdminStack.Screen name="AdminDashboard" component={AdminDashboardScreen} />
-    <AdminStack.Screen name="AdminCategoryList" component={CategoryListScreen} />
-    <AdminStack.Screen name="AdminCategoryForm" component={CategoryFormScreen} />
-    <AdminStack.Screen name="AdminProductList" component={ProductListScreen} />
-    <AdminStack.Screen name="AdminProductForm" component={ProductFormScreen} />
-    <AdminStack.Screen name="AdminOrders" component={AdminOrdersScreen} />
-    <AdminStack.Screen name="AdminCoupons" component={CouponListScreen} />
-    <AdminStack.Screen name="AdminCouponForm" component={CouponFormScreen} />
-  </AdminStack.Navigator>
-);
+const AdminNavigator = () => {
+  const { isAdmin, canAccessAdmin, enterAdminView, returnToStore } = useAuth();
+
+  if (!canAccessAdmin || !isAdmin) {
+    return (
+      <View style={styles.deniedWrap}>
+        <Ionicons name={canAccessAdmin ? 'eye-off-outline' : 'lock-closed-outline'} size={52} color="#d946ef" />
+        <Text style={styles.deniedTitle}>{canAccessAdmin ? 'Modo loja ativo' : 'Acesso restrito'}</Text>
+        <Text style={styles.deniedDescription}>
+          {canAccessAdmin
+            ? 'Você está navegando como usuário comum. Entre no modo administrador para acessar este painel.'
+            : 'Somente administradores podem acessar esta área do aplicativo.'}
+        </Text>
+        {canAccessAdmin ? (
+          <Pressable style={styles.deniedPrimaryButton} onPress={enterAdminView}>
+            <Text style={styles.deniedPrimaryButtonText}>Entrar no painel admin</Text>
+          </Pressable>
+        ) : null}
+        <Pressable style={styles.deniedSecondaryButton} onPress={returnToStore}>
+          <Text style={styles.deniedSecondaryButtonText}>Voltar para a loja</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  return (
+    <AdminStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
+      <AdminStack.Screen name="AdminDashboard" component={AdminDashboardScreen} />
+      <AdminStack.Screen name="AdminCategoryList" component={CategoryListScreen} />
+      <AdminStack.Screen name="AdminCategoryForm" component={CategoryFormScreen} />
+      <AdminStack.Screen name="AdminProductList" component={ProductListScreen} />
+      <AdminStack.Screen name="AdminProductForm" component={ProductFormScreen} />
+      <AdminStack.Screen name="AdminOrders" component={AdminOrdersScreen} />
+      <AdminStack.Screen name="AdminCoupons" component={CouponListScreen} />
+      <AdminStack.Screen name="AdminCouponForm" component={CouponFormScreen} />
+    </AdminStack.Navigator>
+  );
+};
 
 // ─── AppNavigator (Bottom Tabs) ───────────────────────────────────────────────
 
@@ -245,5 +271,60 @@ const styles = StyleSheet.create({
     backgroundColor: '#1a1a2e',
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  deniedWrap: {
+    flex: 1,
+    backgroundColor: '#1a1a2e',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+  },
+  deniedTextWrap: {
+    height: 0,
+    width: 0,
+  },
+  deniedTitle: {
+    color: '#f5f5f5',
+    fontSize: 24,
+    fontWeight: '800',
+    marginTop: 16,
+    textAlign: 'center',
+  },
+  deniedDescription: {
+    color: '#9ca3af',
+    fontSize: 14,
+    textAlign: 'center',
+    marginTop: 8,
+    maxWidth: 320,
+  },
+  deniedPrimaryButton: {
+    marginTop: 18,
+    backgroundColor: '#d946ef',
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+    borderRadius: 10,
+  },
+  deniedPrimaryButtonText: {
+    color: '#fff',
+    fontWeight: '700',
+  },
+  deniedSecondaryButton: {
+    marginTop: 10,
+    borderWidth: 1,
+    borderColor: '#3d3d5c',
+    backgroundColor: '#252540',
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+    borderRadius: 10,
+  },
+  deniedSecondaryButtonText: {
+    color: '#f5f5f5',
+    fontWeight: '700',
+  },
+  deniedActions: {
+    display: 'none',
+  },
+  fakeButton: {
+    display: 'none',
   },
 });

@@ -17,6 +17,7 @@ export interface User {
   email: string;
   isAdmin: boolean;
   cpf?: string;
+  avatar_url?: string | null;
 }
 
 interface SignUpData {
@@ -35,6 +36,9 @@ interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   isAdmin: boolean;
+  canAccessAdmin: boolean;
+  isInStoreView: boolean;
+  enterAdminView: () => void;
   returnToStore: () => void;
   signIn: (
     email: string,
@@ -46,6 +50,7 @@ interface AuthContextType {
   updateProfile: (
     dados: ProfileUpdateData,
   ) => Promise<{ error: Error | null }>;
+  updateUser: (dados: Partial<User>) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -64,6 +69,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true); // true até hidratar o storage
   const [showStoreView, setShowStoreView] = useState(false);
+
+  const persistUser = useCallback(async (userData: User) => {
+    await AsyncStorage.setItem(STORAGE_USER_KEY, JSON.stringify(userData));
+    setUser(userData);
+  }, []);
 
   // Hidratação ao montar: carrega o usuário salvo e valida o token na API
   useEffect(() => {
@@ -88,9 +98,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setAuthToken(tokenValue);
 
         // Carrega dados do cache localmente para UI imediata
+        let cachedUser: User | null = null;
         if (userValue) {
           try {
-            setUser(JSON.parse(userValue) as User);
+            cachedUser = JSON.parse(userValue) as User;
+            setUser(cachedUser);
           } catch {
             // JSON inválido — ignora e deixa a validação remota decidir
           }
@@ -98,9 +110,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
         // Valida/refresca o usuário na API
         const data = await apiRequest<{ user: User }>('/users/me', { suppressErrorLog: true });
-        const freshUser = data.user;
-        await AsyncStorage.setItem(STORAGE_USER_KEY, JSON.stringify(freshUser));
-        setUser(freshUser);
+        const freshUser = {
+          ...data.user,
+          avatar_url: data.user.avatar_url ?? cachedUser?.avatar_url ?? null,
+        };
+        await persistUser(freshUser);
         setShowStoreView(false);
       } catch {
         // Token inválido ou expirado
@@ -179,9 +193,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     await clearStorage();
   };
 
+  const enterAdminView = () => {
+    setShowStoreView(false);
+  };
+
   const returnToStore = () => {
     setShowStoreView(true);
   };
+
+  const updateUser = useCallback(async (dados: Partial<User>) => {
+    setUser((current) => {
+      if (!current) return current;
+      const updated = { ...current, ...dados };
+      void AsyncStorage.setItem(STORAGE_USER_KEY, JSON.stringify(updated));
+      return updated;
+    });
+  }, []);
 
   const updateProfile = async (dados: ProfileUpdateData) => {
     setIsLoading(true);
@@ -192,8 +219,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       });
       if (user) {
         const updated: User = { ...user, nome: dados.nome };
-        await AsyncStorage.setItem(STORAGE_USER_KEY, JSON.stringify(updated));
-        setUser(updated);
+        await persistUser(updated);
       }
       return { error: null };
     } catch (error) {
@@ -214,10 +240,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         user,
         isLoading,
         isAdmin: Boolean(user?.isAdmin) && !showStoreView,
+        canAccessAdmin: Boolean(user?.isAdmin),
+        isInStoreView: showStoreView,
+        enterAdminView,
         returnToStore,
         signIn,
         signUp,
         updateProfile,
+        updateUser,
         signOut,
       }}
     >

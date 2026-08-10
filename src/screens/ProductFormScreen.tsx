@@ -13,11 +13,11 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import * as ImagePicker from 'expo-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AdminStackParamList } from '../types/navigation';
 import { apiRequest } from '../lib/api';
+import { pickImageFromLibrary, toRelativeUploadPath, uploadImageUri } from '../lib/imageUpload';
 import type { Product } from '../types';
 
 type Props = NativeStackScreenProps<AdminStackParamList, 'AdminProductForm'>;
@@ -36,18 +36,6 @@ const C = {
   text: '#f5f5f5',
   muted: '#9ca3af',
   primary: '#d946ef',
-};
-
-const toRelativeUploadPath = (value: string | null): string | null => {
-  if (!value) return null;
-
-  const marker = '/uploads/';
-  const markerIndex = value.indexOf(marker);
-  if (markerIndex >= 0) {
-    return value.slice(markerIndex);
-  }
-
-  return value;
 };
 
 export const ProductFormScreen = ({ route, navigation }: Props) => {
@@ -127,21 +115,14 @@ export const ProductFormScreen = ({ route, navigation }: Props) => {
   }, [productId]);
 
   const pickImage = async () => {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) {
-      Alert.alert('Permissão necessária', 'Permita o acesso à galeria para enviar a imagem.');
-      return;
-    }
-
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      quality: 0.8,
-      allowsEditing: true,
-    });
-
-    if (!result.canceled && result.assets[0]?.uri) {
-      setImageUri(result.assets[0].uri);
-      setImageUrl('');
+    try {
+      const asset = await pickImageFromLibrary({ maxSizeMB: 5 });
+      if (asset?.uri) {
+        setImageUri(asset.uri);
+        setImageUrl('');
+      }
+    } catch (error) {
+      Alert.alert('Permissão necessária', error instanceof Error ? error.message : 'Permita o acesso à galeria para enviar a imagem.');
     }
   };
 
@@ -152,23 +133,14 @@ export const ProductFormScreen = ({ route, navigation }: Props) => {
       return imageUri;
     }
 
-    const extension = imageUri.split('.').pop()?.toLowerCase() || 'jpg';
-    const mimeType = extension === 'png' ? 'image/png' : extension === 'webp' ? 'image/webp' : 'image/jpeg';
-    const filename = `product-${Date.now()}.${extension}`;
-
-    const formData = new FormData();
-    formData.append('image', {
+    const uploadedImageUrl = await uploadImageUri({
       uri: imageUri,
-      name: filename,
-      type: mimeType,
-    } as any);
-
-    const uploadRes = await apiRequest<{ image_url: string }>('/uploads/products', {
-      method: 'POST',
-      body: formData,
+      endpoint: '/uploads/products',
+      filePrefix: 'product',
+      maxSizeMB: 5,
     });
 
-    return toRelativeUploadPath(uploadRes.image_url);
+    return toRelativeUploadPath(uploadedImageUrl);
   };
 
   const submit = async () => {

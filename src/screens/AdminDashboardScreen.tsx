@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AdminStackParamList } from '../types/navigation';
 import { apiRequest } from '../lib/api';
+import { useAuth } from '../hooks/useAuth';
 
 type Props = NativeStackScreenProps<AdminStackParamList, 'AdminDashboard'>;
 
@@ -35,6 +36,7 @@ const C = {
 const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
 export const AdminDashboardScreen = ({ navigation }: Props) => {
+  const { returnToStore } = useAuth();
   const [loading, setLoading] = useState(true);
   const [orders, setOrders] = useState<OrderApi[]>([]);
   const [products, setProducts] = useState<ProductApi[]>([]);
@@ -141,6 +143,13 @@ export const AdminDashboardScreen = ({ navigation }: Props) => {
               onPress={() => navigation.navigate('AdminCoupons')}
             >
               <Text style={styles.secondaryBtnText}>Gerenciar Cupons</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.secondaryBtn}
+              onPress={returnToStore}
+            >
+              <Text style={styles.secondaryBtnText}>Voltar para modo usuário</Text>
             </TouchableOpacity>
           </View>
         </View>
