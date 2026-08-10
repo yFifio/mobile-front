@@ -32,6 +32,12 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
 describe('useAuth', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockedApiRequest.mockReset();
+    mockedSetAuthToken.mockReset();
+    mockedAsyncStorage.multiGet.mockReset();
+    mockedAsyncStorage.multiSet.mockReset();
+    mockedAsyncStorage.multiRemove.mockReset();
+    mockedAsyncStorage.setItem.mockReset();
 
     mockedAsyncStorage.multiGet.mockResolvedValue([
       ['@auth_token', null],
@@ -76,6 +82,8 @@ describe('useAuth', () => {
     expect(response?.error).toBeNull();
     expect(response?.user?.id).toBe(7);
     expect(result.current.user?.id).toBe(7);
+    expect(result.current.canAccessAdmin).toBe(true);
+    expect(result.current.isAdmin).toBe(true);
   });
 
   it('signOut limpa sessão local', async () => {
@@ -123,5 +131,84 @@ describe('useAuth', () => {
     });
     expect(mockedAsyncStorage.setItem).toHaveBeenCalled();
     expect(result.current.user?.nome).toBe('Maria Silva');
+  });
+
+  it('preserva avatar local ao hidratar usuário vindo da API sem avatar_url', async () => {
+    mockedApiRequest.mockResolvedValueOnce({
+      user: { id: 3, nome: 'João', email: 'j@x.com', isAdmin: false },
+    });
+
+    mockedAsyncStorage.multiGet.mockResolvedValue([
+      ['@auth_token', 'token'],
+      ['@user_data', JSON.stringify({ id: 3, nome: 'João', email: 'j@x.com', isAdmin: false, avatar_url: '/uploads/avatars/a.jpg' })],
+    ]);
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(result.current.user?.avatar_url).toBe('/uploads/avatars/a.jpg');
+  });
+
+  it('alterna entre modo admin e modo loja', async () => {
+    mockedApiRequest.mockResolvedValueOnce({
+      user: { id: 10, nome: 'Admin', email: 'admin@x.com', isAdmin: true },
+    });
+
+    mockedAsyncStorage.multiGet.mockResolvedValue([
+      ['@auth_token', 'token'],
+      ['@user_data', JSON.stringify({ id: 10, nome: 'Admin', email: 'admin@x.com', isAdmin: true })],
+    ]);
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    await waitFor(() => expect(result.current.canAccessAdmin).toBe(true));
+
+    expect(result.current.isAdmin).toBe(true);
+    expect(result.current.isInStoreView).toBe(false);
+
+    await act(async () => {
+      result.current.returnToStore();
+    });
+
+    expect(result.current.canAccessAdmin).toBe(true);
+    expect(result.current.isAdmin).toBe(false);
+    expect(result.current.isInStoreView).toBe(true);
+
+    await act(async () => {
+      result.current.enterAdminView();
+    });
+
+    expect(result.current.isAdmin).toBe(true);
+    expect(result.current.isInStoreView).toBe(false);
+  });
+
+  it('updateUser atualiza usuário local e storage sem chamada remota', async () => {
+    mockedApiRequest.mockResolvedValueOnce({
+      user: { id: 15, nome: 'Clara', email: 'c@x.com', isAdmin: false },
+    });
+
+    mockedAsyncStorage.multiGet.mockResolvedValue([
+      ['@auth_token', 'token'],
+      ['@user_data', JSON.stringify({ id: 15, nome: 'Clara', email: 'c@x.com', isAdmin: false })],
+    ]);
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    await act(async () => {
+      await result.current.updateUser({ avatar_url: '/uploads/avatars/clara.jpg' });
+    });
+
+    expect(result.current.user?.avatar_url).toBe('/uploads/avatars/clara.jpg');
+    expect(mockedAsyncStorage.setItem).toHaveBeenCalledWith(
+      '@user_data',
+      JSON.stringify({
+        id: 15,
+        nome: 'Clara',
+        email: 'c@x.com',
+        isAdmin: false,
+        avatar_url: '/uploads/avatars/clara.jpg',
+      }),
+    );
   });
 });
