@@ -122,17 +122,24 @@ export function useProduct(id: number | undefined) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
 
-  useEffect(() => {
+  const fetchProduct = useCallback(async () => {
     if (!id) return;
+
     setIsLoading(true);
     setError(null);
-    apiRequest<Product>(`/products/${id}`)
-      .then(setData)
-      .catch((err) =>
-        setError(err instanceof Error ? err : new Error('Produto não encontrado')),
-      )
-      .finally(() => setIsLoading(false));
+    try {
+      const product = await apiRequest<Product>(`/products/${id}`);
+      setData(product);
+    } catch (err) {
+      setError(err instanceof Error ? err : new Error('Produto não encontrado'));
+    } finally {
+      setIsLoading(false);
+    }
   }, [id]);
 
-  return { data, isLoading, error };
+  useEffect(() => {
+    fetchProduct();
+  }, [fetchProduct]);
+
+  return { data, isLoading, error, refetch: fetchProduct };
 }

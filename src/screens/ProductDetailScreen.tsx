@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ProductsStackParamList } from '../types/navigation';
@@ -24,9 +25,16 @@ const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' 
 
 export const ProductDetailScreen = ({ route, navigation }: Props) => {
   const { productId } = route.params;
-  const { data: product, isLoading, error } = useProduct(productId);
+  const { data: product, isLoading, error, refetch } = useProduct(productId);
   const addItem = useCart((state) => state.addItem);
   const [isAdding, setIsAdding] = useState(false);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      refetch();
+      return undefined;
+    }, [refetch]),
+  );
 
   const discount = product?.discount_percent ?? 0;
   const finalPrice = useMemo(() => {
