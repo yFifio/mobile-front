@@ -17,6 +17,8 @@ import { useAuth } from '../hooks/useAuth';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Register'>;
 
+const passwordIsStrong = (password: string) => /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d@$!%*?&]{8,}$/.test(password);
+
 export const RegisterScreen = ({ navigation }: Props) => {
   const { signUp, isLoading } = useAuth();
   const [nome, setNome] = useState('');
@@ -25,10 +27,23 @@ export const RegisterScreen = ({ navigation }: Props) => {
   const [senha, setSenha] = useState('');
 
   const handleRegister = async () => {
+    if (isLoading) {
+      return;
+    }
+
     if (!nome.trim() || !email.trim() || !senha.trim() || !cpf.trim()) {
       Alert.alert('Atenção', 'Preencha todos os campos.');
       return;
     }
+
+    if (!passwordIsStrong(senha)) {
+      Alert.alert(
+        'Senha fraca',
+        'A senha deve ter no mínimo 8 caracteres, incluindo letra maiúscula, letra minúscula e número.',
+      );
+      return;
+    }
+
     const { error } = await signUp({
       nome: nome.trim(),
       cpf: cpf.trim(),
@@ -92,6 +107,10 @@ export const RegisterScreen = ({ navigation }: Props) => {
           onChangeText={setSenha}
         />
 
+        <Text style={styles.helperText}>
+          Use 8+ caracteres com maiúscula, minúscula e número.
+        </Text>
+
         <TouchableOpacity
           style={[styles.button, isLoading && styles.buttonDisabled]}
           onPress={handleRegister}
@@ -140,6 +159,12 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     borderWidth: 1,
     borderColor: '#3d3d5c',
+  },
+  helperText: {
+    color: '#9ca3af',
+    fontSize: 12,
+    marginTop: -2,
+    marginBottom: 8,
   },
   button: {
     backgroundColor: '#d946ef',

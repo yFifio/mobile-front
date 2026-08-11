@@ -174,6 +174,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       await apiRequest('/register', {
         method: 'POST',
         body: JSON.stringify(dados),
+        suppressErrorLog: true,
       });
       return { user: null, error: null };
     } catch (error) {
