@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useFocusEffect } from '@react-navigation/native';
 import { AdminStackParamList } from '../types/navigation';
 import { apiRequest } from '../lib/api';
 import { useAuth } from '../hooks/useAuth';
@@ -41,39 +42,51 @@ export const AdminDashboardScreen = ({ navigation }: Props) => {
   const [orders, setOrders] = useState<OrderApi[]>([]);
   const [products, setProducts] = useState<ProductApi[]>([]);
 
+  const load = React.useCallback(async () => {
+    setLoading(true);
+
+    try {
+      const [ordersRes, productsRes] = await Promise.all([
+        apiRequest<OrdersResponse>('/orders'),
+        apiRequest<ProductsResponse>('/products'),
+      ]);
+
+      const orderList = Array.isArray(ordersRes)
+        ? ordersRes
+        : (ordersRes.data || ordersRes.rows || []);
+
+      const productList = Array.isArray(productsRes)
+        ? productsRes
+        : (productsRes.data || []);
+
+      setOrders(orderList);
+      setProducts(productList);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      load();
+      return undefined;
+    }, [load]),
+  );
+
   useEffect(() => {
     let mounted = true;
 
-    const load = async () => {
-      try {
-        const [ordersRes, productsRes] = await Promise.all([
-          apiRequest<OrdersResponse>('/orders'),
-          apiRequest<ProductsResponse>('/products'),
-        ]);
-
-        if (!mounted) return;
-
-        const orderList = Array.isArray(ordersRes)
-          ? ordersRes
-          : (ordersRes.data || ordersRes.rows || []);
-
-        const productList = Array.isArray(productsRes)
-          ? productsRes
-          : (productsRes.data || []);
-
-        setOrders(orderList);
-        setProducts(productList);
-      } finally {
-        if (mounted) setLoading(false);
-      }
+    const firstLoad = async () => {
+      if (!mounted) return;
+      await load();
     };
 
-    load();
+    firstLoad();
 
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [load]);
 
   const metrics = useMemo(() => {
     const totalSales = orders

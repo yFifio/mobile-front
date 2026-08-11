@@ -159,7 +159,7 @@ const AdminNavigator = () => {
 
 // ─── AppNavigator (Bottom Tabs) ───────────────────────────────────────────────
 
-const AppNavigator = ({ isAdmin }: { isAdmin: boolean }) => (
+const AppNavigator = ({ isAdmin, canAccessAdmin }: { isAdmin: boolean; canAccessAdmin: boolean }) => (
   <AppTabs.Navigator
     id={undefined}
     screenOptions={({ route }) => ({
@@ -224,7 +224,7 @@ const AppNavigator = ({ isAdmin }: { isAdmin: boolean }) => (
       component={ProfileNavigator}
       options={{ tabBarLabel: 'Perfil' }}
     />
-    {isAdmin && (
+    {canAccessAdmin && (
       <AppTabs.Screen
         name="AdminTab"
         component={AdminNavigator}
@@ -244,7 +244,7 @@ const SplashScreen = () => (
 
 
 export const Navigation = () => {
-  const { user, isAdmin, isLoading } = useAuth();
+  const { user, isAdmin, canAccessAdmin, isLoading } = useAuth();
 
   if (isLoading) {
     return <SplashScreen />;
@@ -256,7 +256,7 @@ export const Navigation = () => {
         {user === null ? (
           <RootStack.Screen name="Auth" component={AuthNavigator} />
         ) : (
-          <RootStack.Screen name="App" children={() => <AppNavigator isAdmin={isAdmin} />} />
+          <RootStack.Screen name="App" children={() => <AppNavigator isAdmin={isAdmin} canAccessAdmin={canAccessAdmin} />} />
         )}
       </RootStack.Navigator>
     </NavigationContainer>

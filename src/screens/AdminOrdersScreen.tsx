@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useFocusEffect } from '@react-navigation/native';
 import { AdminStackParamList } from '../types/navigation';
 import { apiRequest } from '../lib/api';
 
@@ -91,9 +92,12 @@ export const AdminOrdersScreen = (_props: Props) => {
     }
   }, []);
 
-  useEffect(() => {
-    fetchOrders();
-  }, [fetchOrders]);
+  useFocusEffect(
+    React.useCallback(() => {
+      fetchOrders();
+      return undefined;
+    }, [fetchOrders]),
+  );
 
   const filtered = useMemo(() => {
     if (activeFilter === 'all') return orders;
