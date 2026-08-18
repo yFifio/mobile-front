@@ -21,7 +21,6 @@ import type { Product } from '../types';
 
 type Props = NativeStackScreenProps<ProductsStackParamList, 'Products'>;
 
-
 const C = {
   bg: '#1a1a2e',
   surface: '#2d2d44',
@@ -36,8 +35,6 @@ const C = {
 };
 
 const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
-
-
 
 export const ProductsScreen = ({ route, navigation }: Props) => {
   const initialTab = (route.params as { tab?: 'digital' | 'physical' } | undefined)?.tab ?? 'digital';
@@ -57,7 +54,6 @@ export const ProductsScreen = ({ route, navigation }: Props) => {
   );
 
   const addItem = useCart((state) => state.addItem);
-
 
   const bookCategories = useMemo(() => {
     const fromApi = categories.map((c) => c.name);
@@ -91,8 +87,6 @@ export const ProductsScreen = ({ route, navigation }: Props) => {
     }, 180);
   };
 
-  // ─── Render item de produto ────────────────────────────────────────────────
-
   const renderProduct = ({ item }: { item: Product }) => {
     const discount = item.discount_percent ?? 0;
     const finalPrice = item.price * (1 - discount / 100);
@@ -102,7 +96,7 @@ export const ProductsScreen = ({ route, navigation }: Props) => {
       <View style={styles.productWrapper}>
         <View style={styles.productCard}>
           <Pressable onPress={() => navigation.navigate('ProductDetail', { productId: item.id })}>
-            {/* Imagem */}
+            {}
             {item.image_url ? (
               <Image source={{ uri: item.image_url }} style={styles.productImage} resizeMode="cover" />
             ) : (
@@ -115,7 +109,7 @@ export const ProductsScreen = ({ route, navigation }: Props) => {
               </View>
             )}
 
-            {/* Badges */}
+            {}
             {discount > 0 ? (
               <View style={styles.discountBadge}>
                 <Text style={styles.discountBadgeText}>-{discount}%</Text>
@@ -127,7 +121,7 @@ export const ProductsScreen = ({ route, navigation }: Props) => {
               </View>
             ) : null}
 
-            {/* Info */}
+            {}
             <View style={styles.productInfo}>
               <View style={styles.productTop}>
                 <Text style={styles.productName} numberOfLines={2}>{item.name}</Text>
@@ -147,7 +141,7 @@ export const ProductsScreen = ({ route, navigation }: Props) => {
             </View>
           </Pressable>
 
-          {/* Botão */}
+          {}
           <Pressable
             style={[styles.addBtn, isAdding && styles.addBtnAdding]}
             onPress={() => handleAddToCart(item)}
@@ -167,13 +161,11 @@ export const ProductsScreen = ({ route, navigation }: Props) => {
     );
   };
 
-  // ─── Render ────────────────────────────────────────────────────────────────
-
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.container}>
 
-        {/* Cabeçalho */}
+        {}
         <View style={styles.header}>
           <View>
             <Text style={styles.headerTitle}>Produtos</Text>
@@ -185,7 +177,7 @@ export const ProductsScreen = ({ route, navigation }: Props) => {
           </View>
         </View>
 
-        {/* Busca */}
+        {}
         <View style={styles.searchBox}>
           <Text style={styles.searchIcon}>🔍</Text>
           <TextInput
@@ -202,7 +194,7 @@ export const ProductsScreen = ({ route, navigation }: Props) => {
           ) : null}
         </View>
 
-        {/* Tabs Digital / Físico */}
+        {}
         <View style={styles.tabs}>
           {(['digital', 'physical'] as const).map((tab) => (
             <Pressable
@@ -224,7 +216,7 @@ export const ProductsScreen = ({ route, navigation }: Props) => {
           ))}
         </View>
 
-        {/* Filtro de categoria de livro */}
+        {}
         {bookCategories.length > 0 ? (
           <View style={styles.chipRow}>
             <ScrollView
@@ -252,7 +244,7 @@ export const ProductsScreen = ({ route, navigation }: Props) => {
           </View>
         ) : null}
 
-        {/* Erro */}
+        {}
         {error ? (
           <View style={styles.errorBox}>
             <Text style={styles.errorText}>{error.message}</Text>
@@ -262,7 +254,7 @@ export const ProductsScreen = ({ route, navigation }: Props) => {
           </View>
         ) : null}
 
-        {/* Lista de produtos */}
+        {}
         {isLoading ? (
           <View style={styles.center}>
             <ActivityIndicator color={C.primary} size="large" />
@@ -290,13 +282,10 @@ export const ProductsScreen = ({ route, navigation }: Props) => {
   );
 };
 
-// ─── Estilos ──────────────────────────────────────────────────────────────────
-
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.bg },
   container: { flex: 1, backgroundColor: C.bg },
 
-  // Header
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -308,7 +297,6 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 22, fontWeight: '800', color: C.text },
   headerSub: { fontSize: 12, color: C.muted, marginTop: 4 },
 
-  // Search
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -325,7 +313,6 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, color: C.text, fontSize: 14 },
   clearBtn: { color: C.muted, fontSize: 16, paddingHorizontal: 4 },
 
-  // Tabs
   tabs: {
     flexDirection: 'row',
     marginHorizontal: 16,
@@ -343,7 +330,6 @@ const styles = StyleSheet.create({
   tabText: { fontSize: 13, fontWeight: '600', color: C.muted },
   tabTextActive: { color: '#fff' },
 
-  // Chips
   chipRow: { height: 48, marginBottom: 8, justifyContent: 'center' },
   chipContent: { paddingHorizontal: 16, gap: 8, alignItems: 'center', flexGrow: 1 },
   chip: {
@@ -359,20 +345,17 @@ const styles = StyleSheet.create({
   chipText: { color: C.muted, fontSize: 13, lineHeight: 16, includeFontPadding: false },
   chipTextActive: { color: '#fff', fontWeight: '600' },
 
-  // Error
   errorBox: { alignItems: 'center', padding: 12 },
   errorText: { color: C.danger, fontSize: 13, textAlign: 'center' },
   retryBtn: { marginTop: 6, paddingHorizontal: 20, paddingVertical: 14, backgroundColor: C.surface, borderRadius: 8 },
   retryText: { color: C.primary, fontWeight: '600' },
 
-  // Center states
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 },
   loadingText: { color: C.muted, fontSize: 14 },
   emptyEmoji: { fontSize: 48 },
   emptyTitle: { color: C.text, fontSize: 16, fontWeight: '700' },
   emptySub: { color: C.muted, fontSize: 13 },
 
-  // Product grid
   listContent: { paddingHorizontal: 16, paddingTop: 0, paddingBottom: 24, gap: 12 },
   row: { justifyContent: 'space-between', marginBottom: 0 },
   productWrapper: { width: '48%' },

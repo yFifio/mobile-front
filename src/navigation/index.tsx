@@ -47,8 +47,6 @@ import {
   AdminStackParamList,
 } from '../types/navigation';
 
-// ─── Stacks ───────────────────────────────────────────────────────────────────
-
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 const AppTabs = createBottomTabNavigator<AppTabParamList>();
@@ -59,15 +57,11 @@ const OrdersStack = createNativeStackNavigator<OrdersStackParamList>();
 const ProfileStack = createNativeStackNavigator<ProfileStackParamList>();
 const AdminStack = createNativeStackNavigator<AdminStackParamList>();
 
-// ─── Opções de header compartilhadas ──────────────────────────────────────────
-
 const sharedHeaderOptions: NativeStackNavigationOptions = {
   headerStyle: { backgroundColor: '#2d2d44' },
   headerTintColor: '#f5f5f5',
   headerTitleStyle: { fontWeight: '700' },
 };
-
-// ─── AuthNavigator ────────────────────────────────────────────────────────────
 
 const AuthNavigator = () => (
   <AuthStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
@@ -75,8 +69,6 @@ const AuthNavigator = () => (
     <AuthStack.Screen name="Register" component={RegisterScreen} />
   </AuthStack.Navigator>
 );
-
-// ─── Stacks filhos das tabs ───────────────────────────────────────────────────
 
 const HomeNavigator = () => (
   <HomeStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
@@ -157,8 +149,6 @@ const AdminNavigator = () => {
   );
 };
 
-// ─── AppNavigator (Bottom Tabs) ───────────────────────────────────────────────
-
 const AppNavigator = ({ isAdmin, canAccessAdmin }: { isAdmin: boolean; canAccessAdmin: boolean }) => (
   <AppTabs.Navigator
     id={undefined}
@@ -234,14 +224,11 @@ const AppNavigator = ({ isAdmin, canAccessAdmin }: { isAdmin: boolean; canAccess
   </AppTabs.Navigator>
 );
 
-
-
 const SplashScreen = () => (
   <View style={styles.splash}>
     <ActivityIndicator size="large" color="#d946ef" />
   </View>
 );
-
 
 export const Navigation = () => {
   const { user, isAdmin, canAccessAdmin, isLoading } = useAuth();
@@ -262,8 +249,6 @@ export const Navigation = () => {
     </NavigationContainer>
   );
 };
-
-// ─── Estilos ──────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
   splash: {

@@ -9,8 +9,6 @@ import React, {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { apiRequest, setAuthToken } from '../lib/api';
 
-// ─── Tipos ────────────────────────────────────────────────────────────────────
-
 export interface User {
   id: number;
   nome: string;
@@ -54,20 +52,14 @@ interface AuthContextType {
   signOut: () => Promise<void>;
 }
 
-// ─── Chaves de storage ────────────────────────────────────────────────────────
-
 const STORAGE_TOKEN_KEY = '@auth_token';
 const STORAGE_USER_KEY = '@user_data';
 
-// ─── Context ──────────────────────────────────────────────────────────────────
-
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
-// ─── Provider ─────────────────────────────────────────────────────────────────
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true); // true até hidratar o storage
+  const [isLoading, setIsLoading] = useState(true);
   const [showStoreView, setShowStoreView] = useState(false);
 
   const persistUser = useCallback(async (userData: User) => {
@@ -75,7 +67,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setUser(userData);
   }, []);
 
-  // Hidratação ao montar: carrega o usuário salvo e valida o token na API
   useEffect(() => {
     const hydrate = async () => {
       try {
@@ -88,27 +79,24 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         const userValue = storedUser[1];
 
         if (!tokenValue) {
-          // Sem token — garante limpeza e sai
+
           await clearStorage();
           setShowStoreView(false);
           return;
         }
 
-        // Injeta o token no módulo de API para as próximas requisições
         setAuthToken(tokenValue);
 
-        // Carrega dados do cache localmente para UI imediata
         let cachedUser: User | null = null;
         if (userValue) {
           try {
             cachedUser = JSON.parse(userValue) as User;
             setUser(cachedUser);
           } catch {
-            // JSON inválido — ignora e deixa a validação remota decidir
+
           }
         }
 
-        // Valida/refresca o usuário na API
         const data = await apiRequest<{ user: User }>('/users/me', { suppressErrorLog: true });
         const freshUser = {
           ...data.user,
@@ -117,7 +105,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         await persistUser(freshUser);
         setShowStoreView(false);
       } catch {
-        // Token inválido ou expirado
+
         await clearStorage();
         setUser(null);
         setShowStoreView(false);
@@ -128,8 +116,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     hydrate();
   }, []);
-
-  // ─── Helpers privados ──────────────────────────────────────────────────────
 
   const clearStorage = async () => {
     setAuthToken(null);
@@ -145,8 +131,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setUser(userData);
     setShowStoreView(false);
   }, []);
-
-  // ─── Actions públicas ──────────────────────────────────────────────────────
 
   const signIn = async (email: string, senha: string) => {
     setIsLoading(true);
@@ -256,8 +240,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     </AuthContext.Provider>
   );
 };
-
-// ─── Hook ─────────────────────────────────────────────────────────────────────
 
 export const useAuth = () => {
   const context = useContext(AuthContext);

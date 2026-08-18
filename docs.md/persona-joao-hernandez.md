@@ -80,25 +80,25 @@ Após 28 anos lecionando, João decidiu simplificar sua vida, reduzir espaço em
 
 João foi apresentado ao projeto através de um anúncio em grupo de educadores no Facebook. Identificou as seguintes vantagens:
 
-✅ **Plataforma especializada em livros**
+ **Plataforma especializada em livros**
 - Público alvo: leitores genuínos, não apenas compradores genéricos
 - Categorização por tema, que favorece a busca
 
-✅ **Interface intuitiva**
+**Interface intuitiva**
 - Não precisa de conhecimento técnico avançado
 - Upload de fotos simples
 - Descrição clara do livro com campos de autor, gênero, condição
 
-✅ **Modelo de negócio transparente**
+ **Modelo de negócio transparente**
 - Comissão clara (não exploratória)
 - Pagamento direto sem intermediários
 - Suporte ao vendedor
 
-✅ **Acesso a compradores**
+ **Acesso a compradores**
 - Quer atingir leitores em todo o Brasil
 - Plataforma com SEO e marketing já investido
 
-✅ **Gestão centralizada**
+ **Gestão centralizada**
 - Um único painel para controlar todos os livros
 - Relatórios de vendas e ganhos
 

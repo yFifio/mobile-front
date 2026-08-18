@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from 'react';
 import { apiRequest } from '../lib/api';
 import type { Product } from '../types';
 
-// ─── Tipos ────────────────────────────────────────────────────────────────────
 
 interface ProductListResponse {
   data?: Product[];
@@ -17,10 +16,6 @@ interface CategoryListResponse {
   data?: CategoryItem[];
   rows?: CategoryItem[];
 }
-
-// ─── useProducts ──────────────────────────────────────────────────────────────
-// Busca todos os produtos e filtra localmente por categoria (digital/physical).
-// Mantém paridade de comportamento com o hook web (react-query + apiRequest).
 
 export function useProducts(category?: 'digital' | 'physical') {
   const [data, setData] = useState<Product[]>([]);
@@ -54,8 +49,6 @@ export function useProducts(category?: 'digital' | 'physical') {
   return { data, isLoading, error, refetch: fetchProducts };
 }
 
-// ─── useAllProducts ───────────────────────────────────────────────────────────
-// Retorna digitais e físicos em um único fetch para evitar chamadas duplicadas.
 
 export function useAllProducts() {
   const [digital, setDigital] = useState<Product[]>([]);
@@ -87,9 +80,6 @@ export function useAllProducts() {
   return { digital, physical, featured, isLoading, error, refetch: fetchAll };
 }
 
-// ─── useCategories ────────────────────────────────────────────────────────────
-// Busca as categorias de livro cadastradas no backend.
-
 export function useCategories() {
   const [data, setData] = useState<CategoryItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -113,9 +103,6 @@ export function useCategories() {
 
   return { data, isLoading, refetch: fetchCategories };
 }
-
-// ─── useProduct ───────────────────────────────────────────────────────────────
-// Busca um produto específico por ID.
 
 export function useProduct(id: number | undefined) {
   const [data, setData] = useState<Product | null>(null);

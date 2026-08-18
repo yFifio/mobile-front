@@ -54,7 +54,6 @@ export const CategoryListScreen = ({ navigation, route }: Props) => {
     return unsubscribe;
   }, [fetchCategories, navigation]);
 
-  // Recarrega quando volta do formulário
   useEffect(() => {
     if (route && route.params && route.params.refreshTimestamp) {
       fetchCategories();
@@ -70,7 +69,7 @@ export const CategoryListScreen = ({ navigation, route }: Props) => {
         onPress: async () => {
           try {
             await apiRequest(`/categories/${id}`, { method: 'DELETE' });
-            // Recarrega a lista após deletar
+
             await fetchCategories();
           } catch (error) {
             Alert.alert('Erro', error instanceof Error ? error.message : 'Não foi possível excluir.');

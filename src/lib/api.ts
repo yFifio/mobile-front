@@ -190,12 +190,10 @@ const tryRequest = async <T = unknown>(endpoint: string, init?: ApiRequestOption
     try {
       response = await fetchWithTimeout(`${baseUrl}${endpoint}`, init);
     } catch (networkError) {
-      // Falha de rede ou timeout → tenta o próximo candidato
       networkErrors.push(`${baseUrl}${endpoint} → ${formatErrorMessage(networkError)}`);
       continue;
     }
 
-    // O servidor respondeu (qualquer status) → não tenta outros candidatos
     if (!response.ok) {
       const payload = await parseResponseBody(response).catch(
         () => ({} as { error?: string; message?: string; details?: string }),
@@ -212,7 +210,6 @@ const tryRequest = async <T = unknown>(endpoint: string, init?: ApiRequestOption
     return { payload, baseUrl };
   }
 
-  // Todos os candidatos falharam por problemas de rede/timeout
   throw new Error(
     networkErrors.length > 0
       ? `Não foi possível conectar ao backend. Tentativas: ${networkErrors.join(' | ')}`
@@ -231,10 +228,6 @@ export const api = {
     return normalizePayloadImageUrl(payload, baseUrl);
   },
 };
-
-// ─── Utilitário genérico (equivalente ao apiRequest do web) ──────────────────
-// O token é injetado pelo caller via options.headers ou pode ser configurado
-// globalmente através de setAuthToken abaixo.
 
 let _authToken: string | null = null;
 

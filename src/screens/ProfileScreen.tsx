@@ -78,7 +78,7 @@ export const ProfileScreen = () => {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.background }}>
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-      {/* Header Section */}
+      {}
       <View style={styles.header}>
         <View style={styles.avatar}>
           {user?.avatar_url ? (
@@ -114,7 +114,7 @@ export const ProfileScreen = () => {
         </View>
       ) : null}
 
-      {/* Account Section */}
+      {}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Conta</Text>
         
@@ -141,7 +141,7 @@ export const ProfileScreen = () => {
         </Pressable>
       </View>
 
-      {/* Shopping Section */}
+      {}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Compras</Text>
         
@@ -168,7 +168,7 @@ export const ProfileScreen = () => {
         </Pressable>
       </View>
 
-      {/* Settings Section */}
+      {}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Configurações</Text>
         
@@ -195,7 +195,7 @@ export const ProfileScreen = () => {
         </Pressable>
       </View>
 
-      {/* Auth Section */}
+      {}
       <View style={styles.authSection}>
         <Pressable style={styles.authButton} onPress={handleAuthAction}>
           <Text style={styles.authButtonText}>{user ? 'Conta Conectada' : 'Entrar / Cadastrar'}</Text>

@@ -56,13 +56,13 @@ export const CartScreen = ({ navigation }: Props) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Header */}
+      {}
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Seu Carrinho</Text>
         <Text style={styles.headerSubtitle}>{getTotalItems()} produto(s)</Text>
       </View>
 
-      {/* Items List */}
+      {}
       <FlatList
         data={validItems}
         keyExtractor={(item) => item.product.id.toString()}
@@ -137,7 +137,7 @@ export const CartScreen = ({ navigation }: Props) => {
         }}
       />
 
-      {/* Summary Footer */}
+      {}
       <View style={styles.footer}>
         <View style={styles.summaryRow}>
           <Text style={styles.summaryLabel}>Subtotal ({getTotalItems()} itens)</Text>

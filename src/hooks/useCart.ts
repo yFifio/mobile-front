@@ -16,7 +16,6 @@ export const useCart = create<CartStore>((set, get) => ({
 
   addItem: (product: Product) => {
     set((state) => {
-      // Validar que o produto tem preço
       if (!product || product.price === undefined || product.price === null) {
         console.warn('[useCart] Tentativa de adicionar produto sem preço:', product);
         return state;

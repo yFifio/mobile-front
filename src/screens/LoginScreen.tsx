@@ -31,7 +31,7 @@ export const LoginScreen = ({ navigation }: Props) => {
     if (error) {
       Alert.alert('Erro ao entrar', error.message);
     }
-    // Navegação é gerenciada automaticamente pelo RootNavigator via user state
+
   };
 
   return (

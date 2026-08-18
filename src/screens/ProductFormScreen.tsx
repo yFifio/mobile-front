@@ -197,10 +197,9 @@ export const ProductFormScreen = ({ route, navigation }: Props) => {
       }
 
       Alert.alert('Sucesso', isEdit ? 'Produto atualizado.' : 'Produto criado.');
-      // Força o parent screen a recarregar antes de voltar
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
       (navigation.getParent() as any)?.setParams({ refreshTimestamp: Date.now() });
-      // Pequeno delay para garantir que a mudança de params foi registrada
+
       setTimeout(() => {
         navigation.goBack();
       }, 100);

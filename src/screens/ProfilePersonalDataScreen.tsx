@@ -65,7 +65,7 @@ export const ProfilePersonalDataScreen = ({ navigation }: Props) => {
         setPhone(parsed.phone || '');
         setAddress(parsed.address || '');
       } catch {
-        // ignora dados inválidos
+
       } finally {
         setLoadingExtra(false);
       }

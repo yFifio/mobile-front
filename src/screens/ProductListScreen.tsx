@@ -65,7 +65,6 @@ export const ProductListScreen = ({ navigation, route }: Props) => {
     return unsubscribe;
   }, [fetchProducts, navigation]);
 
-  // Recarrega quando volta do formulário
   useEffect(() => {
     if (route && route.params && route.params.refreshTimestamp) {
       fetchProducts();
@@ -97,7 +96,6 @@ export const ProductListScreen = ({ navigation, route }: Props) => {
               { method: 'DELETE' },
             );
 
-            // Recarrega a lista após deletar
             await fetchProducts();
 
             if (result?.action === 'deactivated') {

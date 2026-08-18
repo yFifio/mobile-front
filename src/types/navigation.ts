@@ -1,10 +1,10 @@
-// ─── Auth (rotas públicas) ────────────────────────────────────────────────────
+
 export type AuthStackParamList = {
   Login: undefined;
   Register: undefined;
 };
 
-// ─── App Tabs (raiz autenticada) ──────────────────────────────────────────────
+
 export type AppTabParamList = {
   HomeTab: undefined;
   ProductsTab: undefined;
@@ -14,7 +14,7 @@ export type AppTabParamList = {
   AdminTab: undefined;
 };
 
-// ─── Stacks filhos das tabs ───────────────────────────────────────────────────
+
 export type HomeStackParamList = {
   Home: undefined;
   ProductDetail: { productId: number };
@@ -45,7 +45,7 @@ export type ProfileStackParamList = {
   ProfileTerms: undefined;
 };
 
-// ─── Admin Stack (separado) ───────────────────────────────────────────────────
+
 export type AdminStackParamList = {
   AdminDashboard: undefined;
   AdminCategoryList: { refreshTimestamp?: number } | undefined;
@@ -57,7 +57,6 @@ export type AdminStackParamList = {
   AdminCouponForm: { couponId?: number } | undefined;
 };
 
-// ─── Root Navigator ───────────────────────────────────────────────────────────
 export type RootStackParamList = {
   Auth: undefined;
   App: undefined;

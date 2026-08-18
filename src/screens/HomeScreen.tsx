@@ -20,7 +20,6 @@ import type { Product } from '../types';
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'Home'>;
 
-// ─── Design tokens ────────────────────────────────────────────────────────────
 const C = {
   bg: '#1a1a2e',
   surface: '#2d2d44',
@@ -38,8 +37,6 @@ const C = {
 };
 
 const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
-
-// ─── Sub-componentes ──────────────────────────────────────────────────────────
 
 const ProductCard = ({
   item,
@@ -114,8 +111,6 @@ const ProductCard = ({
   );
 };
 
-// ─── Tela ─────────────────────────────────────────────────────────────────────
-
 export const HomeScreen = ({ navigation }: Props) => {
   const { digital, physical, featured, isLoading, refetch } = useAllProducts();
   const { data: categories, refetch: refetchCategories } = useCategories();
@@ -140,7 +135,7 @@ export const HomeScreen = ({ navigation }: Props) => {
   };
 
   const openProduct = (product: Product) => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
     (navigation.getParent() as any)?.navigate('ProductsTab', {
       screen: 'ProductDetail',
       params: { productId: product.id },
@@ -148,7 +143,7 @@ export const HomeScreen = ({ navigation }: Props) => {
   };
 
   const goToProducts = (tab?: 'digital' | 'physical') => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
     (navigation.getParent() as any)?.navigate('ProductsTab', { tab });
   };
 
@@ -156,7 +151,7 @@ export const HomeScreen = ({ navigation }: Props) => {
     <SafeAreaView style={styles.safeArea}>
       <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
 
-        {/* ── Header ──────────────────────────────────────────────────── */}
+        {}
         <View style={styles.header}>
           <View>
             <Text style={styles.headerTitle}>Colorir & Brincar</Text>
@@ -164,13 +159,13 @@ export const HomeScreen = ({ navigation }: Props) => {
           </View>
         </View>
 
-        {/* ── Barra de busca (atalho para ProductsScreen) ─────────────── */}
+        {}
         <Pressable style={styles.searchBar} onPress={() => goToProducts()}>
           <Text style={styles.searchIcon}>🔍</Text>
           <Text style={styles.searchPlaceholder}>Buscar produtos...</Text>
         </Pressable>
 
-        {/* ── Banners de categoria com contagens reais ─────────────────── */}
+        {}
         <View style={styles.banners}>
           <Pressable
             style={[styles.banner, { backgroundColor: C.primaryDim, borderColor: C.primary }]}
@@ -195,7 +190,7 @@ export const HomeScreen = ({ navigation }: Props) => {
           </Pressable>
         </View>
 
-        {/* ── Categorias de livro ──────────────────────────────────────── */}
+        {}
         {categories.length > 0 && (
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
@@ -224,7 +219,7 @@ export const HomeScreen = ({ navigation }: Props) => {
           </View>
         )}
 
-        {/* ── Em Destaque ──────────────────────────────────────────────── */}
+        {}
         {isLoading ? (
           <View style={styles.loader}>
             <ActivityIndicator color={C.primary} />
@@ -256,7 +251,7 @@ export const HomeScreen = ({ navigation }: Props) => {
           </View>
         ) : null}
 
-        {/* ── Digitais recentes ────────────────────────────────────────── */}
+        {}
         {!isLoading && digital.length > 0 && (
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
@@ -286,7 +281,7 @@ export const HomeScreen = ({ navigation }: Props) => {
           </View>
         )}
 
-        {/* ── Físicos recentes ─────────────────────────────────────────── */}
+        {}
         {!isLoading && physical.length > 0 && (
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
@@ -316,7 +311,7 @@ export const HomeScreen = ({ navigation }: Props) => {
           </View>
         )}
 
-        {/* ── CTA ──────────────────────────────────────────────────────── */}
+        {}
         <Pressable style={styles.cta} onPress={() => goToProducts()}>
           <Text style={styles.ctaText}>🛍️  Ver Catálogo Completo</Text>
         </Pressable>
@@ -327,13 +322,10 @@ export const HomeScreen = ({ navigation }: Props) => {
   );
 };
 
-// ─── Estilos ──────────────────────────────────────────────────────────────────
-
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: C.bg },
   container: { flex: 1, backgroundColor: C.bg },
 
-  // Header
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -345,7 +337,6 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 22, fontWeight: '800', color: C.text },
   headerSubtitle: { fontSize: 12, color: C.muted, marginTop: 6 },
 
-  // Search
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -361,7 +352,6 @@ const styles = StyleSheet.create({
   searchIcon: { fontSize: 16, marginRight: 8 },
   searchPlaceholder: { color: C.muted, fontSize: 14 },
 
-  // Banners
   banners: { flexDirection: 'row', paddingHorizontal: 16, gap: 10, marginBottom: 10 },
   banner: {
     flex: 1,
@@ -376,7 +366,6 @@ const styles = StyleSheet.create({
   bannerTitle: { fontSize: 14, fontWeight: '700', color: C.text },
   bannerCount: { fontSize: 11, color: C.muted, marginTop: 6 },
 
-  // Sections
   section: { paddingHorizontal: 16, marginTop: 10 },
   sectionHeader: {
     flexDirection: 'row',
@@ -389,7 +378,6 @@ const styles = StyleSheet.create({
   seeAll: { fontSize: 13, color: C.primary, fontWeight: '600' },
   hList: { gap: 10 },
 
-  // Chips de categoria
   chipRow: { flexDirection: 'row', gap: 8 },
   chip: {
     paddingHorizontal: 12,
@@ -403,11 +391,9 @@ const styles = StyleSheet.create({
   },
   chipText: { color: C.text, fontSize: 13, lineHeight: 16, includeFontPadding: false },
 
-  // Loader
   loader: { alignItems: 'center', paddingVertical: 40, gap: 10 },
   loaderText: { color: C.muted, fontSize: 14 },
 
-  // Cards
   card: {
     width: 150,
     backgroundColor: C.card,
@@ -468,7 +454,6 @@ const styles = StyleSheet.create({
   cardActionText: { color: '#fff', fontWeight: '800', fontSize: 12, textAlign: 'center' },
   cardActionLoadingText: { flexShrink: 1 },
 
-  // CTA
   cta: {
     marginHorizontal: 8,
     marginTop: 10,

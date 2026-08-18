@@ -41,7 +41,7 @@ export const ProfileNotificationsScreen = ({ navigation }: Props) => {
         const parsed = JSON.parse(raw) as Settings;
         setSettings({ ...DEFAULTS, ...parsed });
       } catch {
-        // ignore
+
       }
     };
     load();
