@@ -16,6 +16,14 @@ import { CartStackParamList } from '../types/navigation';
 import { useCart } from '../hooks/useCart';
 import { useAuth } from '../hooks/useAuth';
 import { apiRequest } from '../lib/api';
+import {
+  digitsOnly,
+  formatCouponCode,
+  formatCpf,
+  formatPhone,
+  formatStateCode,
+  formatZipCode,
+} from '../lib/inputFormatters';
 
 type Props = NativeStackScreenProps<CartStackParamList, 'Checkout'>;
 
@@ -48,7 +56,7 @@ export const CheckoutScreen = ({ navigation }: Props) => {
 
   const [name, setName] = useState(user?.nome || '');
   const [email, setEmail] = useState(user?.email || '');
-  const [cpf, setCpf] = useState(user?.cpf || '');
+  const [cpf, setCpf] = useState(formatCpf(user?.cpf || ''));
 
   const [address, setAddress] = useState('');
   const [city, setCity] = useState('');
@@ -144,7 +152,7 @@ export const CheckoutScreen = ({ navigation }: Props) => {
         }),
         customerEmail: email.trim(),
         customerName: name.trim(),
-        customerCpf: cpf.trim(),
+        customerCpf: digitsOnly(cpf),
         customerId: user!.id,
         totalPrice: total,
         paymentMethod: 'illustrative',
@@ -156,8 +164,8 @@ export const CheckoutScreen = ({ navigation }: Props) => {
           address: address.trim(),
           city: city.trim(),
           state: state.trim(),
-          zip: zip.trim(),
-          phone: phone.trim(),
+          zip: digitsOnly(zip),
+          phone: digitsOnly(phone),
         };
       }
 
@@ -200,7 +208,15 @@ export const CheckoutScreen = ({ navigation }: Props) => {
               value={email}
               onChangeText={setEmail}
             />
-            <TextInput style={styles.input} placeholder="CPF" placeholderTextColor={C.muted} value={cpf} onChangeText={setCpf} />
+            <TextInput
+              style={styles.input}
+              placeholder="CPF"
+              placeholderTextColor={C.muted}
+              value={cpf}
+              onChangeText={(text) => setCpf(formatCpf(text))}
+              keyboardType="number-pad"
+              maxLength={14}
+            />
           </View>
 
           {hasPhysical && (
@@ -208,9 +224,33 @@ export const CheckoutScreen = ({ navigation }: Props) => {
               <Text style={styles.sectionTitle}>Entrega</Text>
               <TextInput style={styles.input} placeholder="Endereço" placeholderTextColor={C.muted} value={address} onChangeText={setAddress} />
               <TextInput style={styles.input} placeholder="Cidade" placeholderTextColor={C.muted} value={city} onChangeText={setCity} />
-              <TextInput style={styles.input} placeholder="Estado" placeholderTextColor={C.muted} value={state} onChangeText={setStateValue} />
-              <TextInput style={styles.input} placeholder="CEP" placeholderTextColor={C.muted} value={zip} onChangeText={setZip} />
-              <TextInput style={styles.input} placeholder="Telefone" placeholderTextColor={C.muted} value={phone} onChangeText={setPhone} />
+              <TextInput
+                style={styles.input}
+                placeholder="Estado"
+                placeholderTextColor={C.muted}
+                value={state}
+                onChangeText={(text) => setStateValue(formatStateCode(text))}
+                autoCapitalize="characters"
+                maxLength={2}
+              />
+              <TextInput
+                style={styles.input}
+                placeholder="CEP"
+                placeholderTextColor={C.muted}
+                value={zip}
+                onChangeText={(text) => setZip(formatZipCode(text))}
+                keyboardType="number-pad"
+                maxLength={9}
+              />
+              <TextInput
+                style={styles.input}
+                placeholder="Telefone"
+                placeholderTextColor={C.muted}
+                value={phone}
+                onChangeText={(text) => setPhone(formatPhone(text))}
+                keyboardType="phone-pad"
+                maxLength={15}
+              />
             </View>
           )}
 
@@ -222,7 +262,8 @@ export const CheckoutScreen = ({ navigation }: Props) => {
                 placeholder="Código"
                 placeholderTextColor={C.muted}
                 value={couponCode}
-                onChangeText={setCouponCode}
+                onChangeText={(text) => setCouponCode(formatCouponCode(text))}
+                autoCapitalize="characters"
               />
               <Pressable style={styles.btnSecondary} onPress={applyCoupon}>
                 <Text style={styles.btnSecondaryText}>Aplicar</Text>

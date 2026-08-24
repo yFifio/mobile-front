@@ -18,6 +18,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ProfileStackParamList } from '../types/navigation';
 import { useAuth } from '../hooks/useAuth';
+import { formatCpf, formatPhone } from '../lib/inputFormatters';
 import { pickImageFromLibrary, uploadImageUri } from '../lib/imageUpload';
 
 type Props = NativeStackScreenProps<ProfileStackParamList, 'ProfilePersonalData'>;
@@ -62,7 +63,7 @@ export const ProfilePersonalDataScreen = ({ navigation }: Props) => {
         const raw = await AsyncStorage.getItem(STORAGE_PROFILE_EXTRA);
         if (!raw) return;
         const parsed = JSON.parse(raw) as ExtraProfileData;
-        setPhone(parsed.phone || '');
+        setPhone(formatPhone(parsed.phone || ''));
         setAddress(parsed.address || '');
       } catch {
 
@@ -121,7 +122,7 @@ export const ProfilePersonalDataScreen = ({ navigation }: Props) => {
     try {
       await AsyncStorage.setItem(
         STORAGE_PROFILE_EXTRA,
-        JSON.stringify({ phone: phone.trim(), address: address.trim() }),
+        JSON.stringify({ phone: phone.replace(/\D/g, ''), address: address.trim() }),
       );
       if (uploadedAvatarUrl && uploadedAvatarUrl !== user.avatar_url) {
         await updateUser({ avatar_url: uploadedAvatarUrl });
@@ -186,7 +187,7 @@ export const ProfilePersonalDataScreen = ({ navigation }: Props) => {
 
         <View style={styles.group}>
           <Text style={styles.label}>CPF</Text>
-          <TextInput style={[styles.input, styles.inputDisabled]} value={user.cpf || ''} editable={false} />
+          <TextInput style={[styles.input, styles.inputDisabled]} value={formatCpf(user.cpf || '')} editable={false} />
         </View>
 
         <View style={styles.group}>
@@ -194,10 +195,11 @@ export const ProfilePersonalDataScreen = ({ navigation }: Props) => {
           <TextInput
             style={styles.input}
             value={phone}
-            onChangeText={setPhone}
+            onChangeText={(text) => setPhone(formatPhone(text))}
             placeholder="(00) 00000-0000"
             placeholderTextColor="#888"
             keyboardType="phone-pad"
+            maxLength={15}
           />
         </View>
 

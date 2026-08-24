@@ -17,6 +17,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AdminStackParamList } from '../types/navigation';
 import { apiRequest } from '../lib/api';
+import { formatAgeRange, formatDecimal, formatPercentage } from '../lib/inputFormatters';
 import { pickImageFromLibrary, toRelativeUploadPath, uploadImageUri } from '../lib/imageUpload';
 import type { Product } from '../types';
 
@@ -88,14 +89,14 @@ export const ProductFormScreen = ({ route, navigation }: Props) => {
 
         setName(data.name || '');
         setDescription(data.description || '');
-        setPrice(String(Number(data.price || 0)));
+        setPrice(formatDecimal(String(Number(data.price || 0))));
         setCategoryType((data.category as 'digital' | 'physical') || 'digital');
         setCategoryId(data.categoryId ? String(data.categoryId) : '');
         setBookCategory(data.book_category || '');
         setImageUrl(data.image_url || '');
         setImageUri(data.image_url || null);
-        setAgeRange(data.age_range || '');
-        setDiscountPercent(String(Number(data.discount_percent || 0)));
+        setAgeRange(formatAgeRange(data.age_range || ''));
+        setDiscountPercent(formatPercentage(String(Number(data.discount_percent || 0))));
         setIsActive(data.is_active !== false);
         setIsFeatured(Boolean(data.is_featured));
       } catch (error) {
@@ -240,10 +241,11 @@ export const ProductFormScreen = ({ route, navigation }: Props) => {
               <TextInput
                 style={styles.input}
                 value={price}
-                onChangeText={setPrice}
+                onChangeText={(text) => setPrice(formatDecimal(text))}
                 placeholder="0.00"
                 placeholderTextColor={C.muted}
                 keyboardType="decimal-pad"
+                maxLength={12}
               />
 
               <Text style={styles.label}>Tipo</Text>
@@ -323,16 +325,25 @@ export const ProductFormScreen = ({ route, navigation }: Props) => {
               {imageUri ? <Image source={{ uri: imageUri }} style={styles.previewImage} /> : null}
 
               <Text style={styles.label}>Faixa Etária</Text>
-              <TextInput style={styles.input} value={ageRange} onChangeText={setAgeRange} placeholder="Ex: 4-8 anos" placeholderTextColor={C.muted} />
+              <TextInput
+                style={styles.input}
+                value={ageRange}
+                onChangeText={(text) => setAgeRange(formatAgeRange(text))}
+                placeholder="Ex: 4-8"
+                placeholderTextColor={C.muted}
+                keyboardType="number-pad"
+                maxLength={5}
+              />
 
               <Text style={styles.label}>Desconto (%)</Text>
               <TextInput
                 style={styles.input}
                 value={discountPercent}
-                onChangeText={setDiscountPercent}
+                onChangeText={(text) => setDiscountPercent(formatPercentage(text))}
                 placeholder="0"
                 placeholderTextColor={C.muted}
                 keyboardType="number-pad"
+                maxLength={3}
               />
 
               <View style={styles.switchRow}>

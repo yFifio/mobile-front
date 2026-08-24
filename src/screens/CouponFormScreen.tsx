@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AdminStackParamList } from '../types/navigation';
 import { apiRequest } from '../lib/api';
+import { formatCouponCode, formatPercentage } from '../lib/inputFormatters';
 
 type Props = NativeStackScreenProps<AdminStackParamList, 'AdminCouponForm'>;
 
@@ -49,8 +50,8 @@ export const CouponFormScreen = ({ route, navigation }: Props) => {
       try {
         const data = await apiRequest<Coupon>(`/coupons/${couponId}`);
         if (!mounted) return;
-        setCode(data.code || '');
-        setDiscount(String(Number(data.discount || 0)));
+        setCode(formatCouponCode(data.code || ''));
+        setDiscount(formatPercentage(String(Number(data.discount || 0))));
       } catch (error) {
         Alert.alert('Erro', error instanceof Error ? error.message : 'Falha ao carregar cupom.');
       } finally {
@@ -117,7 +118,7 @@ export const CouponFormScreen = ({ route, navigation }: Props) => {
               <TextInput
                 style={styles.input}
                 value={code}
-                onChangeText={setCode}
+                onChangeText={(text) => setCode(formatCouponCode(text))}
                 autoCapitalize="characters"
                 placeholder="Ex: BLACKFRIDAY"
                 placeholderTextColor={C.muted}
@@ -127,10 +128,11 @@ export const CouponFormScreen = ({ route, navigation }: Props) => {
               <TextInput
                 style={styles.input}
                 value={discount}
-                onChangeText={setDiscount}
+                onChangeText={(text) => setDiscount(formatPercentage(text))}
                 keyboardType="number-pad"
                 placeholder="10"
                 placeholderTextColor={C.muted}
+                maxLength={3}
               />
 
               <Pressable style={[styles.saveBtn, saving && styles.disabled]} onPress={submit} disabled={saving}>
