@@ -57,6 +57,7 @@ export function PasswordField({
 const styles = StyleSheet.create({
   wrapper: {
     width: '100%',
+    marginBottom: 12,
   },
   label: {
     color: '#f5f5f5',

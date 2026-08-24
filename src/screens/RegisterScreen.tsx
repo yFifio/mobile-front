@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import {
-  View,
   Text,
-  TextInput,
   TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
@@ -15,6 +13,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AuthStackParamList } from '../types/navigation';
 import { useAuth } from '../hooks/useAuth';
 import { PasswordField } from '../components/PasswordField';
+import { TextField } from '../components/TextField';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Register'>;
 
@@ -72,16 +71,16 @@ export const RegisterScreen = ({ navigation }: Props) => {
       >
         <Text style={styles.title}>Criar conta</Text>
 
-        <TextInput
-          style={styles.input}
+        <TextField
+          label="Nome completo"
           placeholder="Nome completo"
           placeholderTextColor="#888"
           value={nome}
           onChangeText={setNome}
         />
 
-        <TextInput
-          style={styles.input}
+        <TextField
+          label="CPF"
           placeholder="CPF"
           placeholderTextColor="#888"
           keyboardType="numeric"
@@ -89,8 +88,8 @@ export const RegisterScreen = ({ navigation }: Props) => {
           onChangeText={setCpf}
         />
 
-        <TextInput
-          style={styles.input}
+        <TextField
+          label="E-mail"
           placeholder="E-mail"
           placeholderTextColor="#888"
           keyboardType="email-address"

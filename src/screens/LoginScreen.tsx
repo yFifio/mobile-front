@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import {
-  View,
   Text,
-  TextInput,
   TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
@@ -15,6 +13,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AuthStackParamList } from '../types/navigation';
 import { useAuth } from '../hooks/useAuth';
 import { PasswordField } from '../components/PasswordField';
+import { TextField } from '../components/TextField';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
 
@@ -47,8 +46,8 @@ export const LoginScreen = ({ navigation }: Props) => {
       >
         <Text style={styles.title}>Entrar</Text>
 
-        <TextInput
-          style={styles.input}
+        <TextField
+          label="E-mail"
           placeholder="E-mail"
           placeholderTextColor="#888"
           keyboardType="email-address"
