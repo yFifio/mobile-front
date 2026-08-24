@@ -15,6 +15,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ProfileStackParamList } from '../types/navigation';
 import { useAuth } from '../hooks/useAuth';
+import { PasswordField } from '../components/PasswordField';
 
 type Props = NativeStackScreenProps<ProfileStackParamList, 'ProfilePassword'>;
 
@@ -31,6 +32,8 @@ export const ProfilePasswordScreen = ({ navigation }: Props) => {
   const { user, updateProfile, isLoading } = useAuth();
   const [senha, setSenha] = useState('');
   const [confirmSenha, setConfirmSenha] = useState('');
+  const [showSenha, setShowSenha] = useState(false);
+  const [showConfirmSenha, setShowConfirmSenha] = useState(false);
 
   const handleSave = async () => {
     if (!user) {
@@ -77,24 +80,24 @@ export const ProfilePasswordScreen = ({ navigation }: Props) => {
             <Text style={styles.subtitle}>Defina uma nova senha para sua conta.</Text>
           </View>
 
-        <Text style={styles.label}>Nova Senha</Text>
-        <TextInput
-          style={styles.input}
+        <PasswordField
+          label="Nova Senha"
           placeholder="Nova senha"
           placeholderTextColor="#888"
-          secureTextEntry
           value={senha}
           onChangeText={setSenha}
+          visible={showSenha}
+          onToggleVisibility={() => setShowSenha((current) => !current)}
         />
 
-        <Text style={styles.label}>Confirmar Nova Senha</Text>
-        <TextInput
-          style={styles.input}
+        <PasswordField
+          label="Confirmar Nova Senha"
           placeholder="Confirme a nova senha"
           placeholderTextColor="#888"
-          secureTextEntry
           value={confirmSenha}
           onChangeText={setConfirmSenha}
+          visible={showConfirmSenha}
+          onToggleVisibility={() => setShowConfirmSenha((current) => !current)}
         />
 
           <TouchableOpacity style={[styles.button, isLoading && styles.buttonDisabled]} onPress={handleSave} disabled={isLoading}>
@@ -117,17 +120,6 @@ const styles = StyleSheet.create({
   header: { width: '100%', alignItems: 'center', marginBottom: 10 },
   title: { color: COLORS.text, fontSize: 24, fontWeight: '800', textAlign: 'center' },
   subtitle: { color: COLORS.muted, fontSize: 13, marginTop: 4, marginBottom: 6, textAlign: 'center' },
-  label: { color: COLORS.text, fontWeight: '600', marginBottom: 6, marginTop: 6 },
-  input: {
-    width: '100%',
-    backgroundColor: COLORS.surface,
-    color: COLORS.text,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
   button: {
     width: '100%',
     maxWidth: 520,

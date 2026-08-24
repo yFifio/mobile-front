@@ -14,6 +14,7 @@ import {
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AuthStackParamList } from '../types/navigation';
 import { useAuth } from '../hooks/useAuth';
+import { PasswordField } from '../components/PasswordField';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
 
@@ -21,6 +22,7 @@ export const LoginScreen = ({ navigation }: Props) => {
   const { signIn, isLoading } = useAuth();
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
+  const [showSenha, setShowSenha] = useState(false);
 
   const handleLogin = async () => {
     if (!email.trim() || !senha.trim()) {
@@ -56,13 +58,14 @@ export const LoginScreen = ({ navigation }: Props) => {
           onChangeText={setEmail}
         />
 
-        <TextInput
-          style={styles.input}
+        <PasswordField
+          label="Senha"
           placeholder="Senha"
           placeholderTextColor="#888"
-          secureTextEntry
           value={senha}
           onChangeText={setSenha}
+          visible={showSenha}
+          onToggleVisibility={() => setShowSenha((current) => !current)}
         />
 
         <TouchableOpacity
@@ -102,17 +105,6 @@ const styles = StyleSheet.create({
     color: '#f5f5f5',
     marginBottom: 16,
     textAlign: 'center',
-  },
-  input: {
-    backgroundColor: '#2d2d44',
-    color: '#f5f5f5',
-    borderRadius: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    fontSize: 16,
-    marginBottom: 10,
-    borderWidth: 1,
-    borderColor: '#3d3d5c',
   },
   button: {
     backgroundColor: '#d946ef',
