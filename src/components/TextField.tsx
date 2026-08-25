@@ -8,11 +8,21 @@ type Props = Omit<TextInputProps, 'value' | 'onChangeText'> & {
 };
 
 export function TextField({ label, value, onChangeText, style, ...props }: Props) {
+  const generatedTestId =
+    props.testID ||
+    `input-${label
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')}`;
+
   return (
     <View style={styles.wrapper}>
       <Text style={styles.label}>{label}</Text>
       <TextInput
         {...props}
+        testID={generatedTestId}
         value={value}
         onChangeText={onChangeText}
         style={[styles.input, style]}

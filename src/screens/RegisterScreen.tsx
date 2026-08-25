@@ -74,6 +74,7 @@ export const RegisterScreen = ({ navigation }: Props) => {
 
         <TextField
           label="Nome completo"
+          testID="register-name"
           placeholder="Nome completo"
           placeholderTextColor="#888"
           value={nome}
@@ -82,6 +83,7 @@ export const RegisterScreen = ({ navigation }: Props) => {
 
         <TextField
           label="CPF"
+          testID="register-cpf"
           placeholder="CPF"
           placeholderTextColor="#888"
           keyboardType="number-pad"
@@ -92,6 +94,7 @@ export const RegisterScreen = ({ navigation }: Props) => {
 
         <TextField
           label="E-mail"
+          testID="register-email"
           placeholder="E-mail"
           placeholderTextColor="#888"
           keyboardType="email-address"
@@ -103,6 +106,7 @@ export const RegisterScreen = ({ navigation }: Props) => {
 
         <PasswordField
           label="Senha"
+          testID="register-password"
           placeholder="Senha"
           placeholderTextColor="#888"
           value={senha}
@@ -116,6 +120,7 @@ export const RegisterScreen = ({ navigation }: Props) => {
         </Text>
 
         <TouchableOpacity
+          testID="register-submit"
           style={[styles.button, isLoading && styles.buttonDisabled]}
           onPress={handleRegister}
           disabled={isLoading}
@@ -128,6 +133,7 @@ export const RegisterScreen = ({ navigation }: Props) => {
         </TouchableOpacity>
 
         <TouchableOpacity
+          testID="register-go-login"
           style={styles.link}
           onPress={() => navigation.navigate('Login')}
         >

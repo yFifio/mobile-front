@@ -26,12 +26,22 @@ export function PasswordField({
   style,
   ...props
 }: Props) {
+  const generatedInputTestId =
+    props.testID ||
+    `input-${label
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')}`;
+
   return (
     <View style={styles.wrapper}>
       <Text style={styles.label}>{label}</Text>
       <View style={styles.inputContainer}>
         <TextInput
           {...props}
+          testID={generatedInputTestId}
           value={value}
           onChangeText={onChangeText}
           secureTextEntry={!visible}
@@ -40,6 +50,7 @@ export function PasswordField({
         <TouchableOpacity
           onPress={onToggleVisibility}
           style={styles.iconButton}
+          testID={`${generatedInputTestId}-toggle-visibility`}
           accessibilityRole="button"
           accessibilityLabel={visible ? 'Ocultar senha' : 'Mostrar senha'}
         >

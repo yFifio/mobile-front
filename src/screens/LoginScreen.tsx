@@ -48,6 +48,7 @@ export const LoginScreen = ({ navigation }: Props) => {
 
         <TextField
           label="E-mail"
+          testID="login-email"
           placeholder="E-mail"
           placeholderTextColor="#888"
           keyboardType="email-address"
@@ -59,6 +60,7 @@ export const LoginScreen = ({ navigation }: Props) => {
 
         <PasswordField
           label="Senha"
+          testID="login-password"
           placeholder="Senha"
           placeholderTextColor="#888"
           value={senha}
@@ -68,6 +70,7 @@ export const LoginScreen = ({ navigation }: Props) => {
         />
 
         <TouchableOpacity
+          testID="login-submit"
           style={[styles.button, isLoading && styles.buttonDisabled]}
           onPress={handleLogin}
           disabled={isLoading}
@@ -80,6 +83,7 @@ export const LoginScreen = ({ navigation }: Props) => {
         </TouchableOpacity>
 
         <TouchableOpacity
+          testID="login-go-register"
           style={styles.link}
           onPress={() => navigation.navigate('Register')}
         >
