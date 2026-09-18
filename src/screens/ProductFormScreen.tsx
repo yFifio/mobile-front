@@ -19,6 +19,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AdminStackParamList } from '../types/navigation';
 import { apiRequest } from '../lib/api';
+import { digitsOnly, formatAgeRange } from '../lib/masks';
 import type { Product } from '../types';
 
 type Props = NativeStackScreenProps<AdminStackParamList, 'AdminProductForm'>;
@@ -86,6 +87,9 @@ export const ProductFormScreen = ({ route, navigation }: Props) => {
   const [isActive, setIsActive] = useState(true);
   const [isFeatured, setIsFeatured] = useState(false);
 
+  const handlePriceChange = (value: string) => setPrice(value.replace(/[^0-9.,]/g, ''));
+  const handleAgeRangeChange = (value: string) => setAgeRange(formatAgeRange(value));
+
   const selectedCategoryName = useMemo(() => {
     const selectedId = Number(categoryId);
     if (!selectedId) return '';
@@ -113,7 +117,7 @@ export const ProductFormScreen = ({ route, navigation }: Props) => {
 
         setName(data.name || '');
         setDescription(data.description || '');
-        setPrice(String(Number(data.price || 0)));
+        setPrice(String(Number(data.price || 0)).replace('.', ','));
         setCategoryType((data.category as 'digital' | 'physical') || 'digital');
         setCategoryId(data.categoryId ? String(data.categoryId) : '');
         setBookCategory(data.book_category || '');
@@ -212,7 +216,8 @@ export const ProductFormScreen = ({ route, navigation }: Props) => {
 
   const submit = async () => {
     const normalizedName = name.trim();
-    const numericPrice = Number(price.replace(',', '.'));
+    const normalizedPrice = price.replace(/\./g, '').replace(',', '.');
+    const numericPrice = Number(normalizedPrice);
     const numericDiscount = Number(discountPercent.replace(',', '.'));
 
     if (!normalizedName) {
@@ -308,10 +313,11 @@ export const ProductFormScreen = ({ route, navigation }: Props) => {
               <TextInput
                 style={styles.input}
                 value={price}
-                onChangeText={setPrice}
-                placeholder="0.00"
+                onChangeText={handlePriceChange}
+                placeholder="0,00"
                 placeholderTextColor={C.muted}
                 keyboardType="decimal-pad"
+                maxLength={10}
               />
 
               <Text style={styles.label}>Tipo</Text>
@@ -391,16 +397,17 @@ export const ProductFormScreen = ({ route, navigation }: Props) => {
               {imageUri ? <Image source={{ uri: imageUri }} style={styles.previewImage} /> : null}
 
               <Text style={styles.label}>Faixa Etária</Text>
-              <TextInput style={styles.input} value={ageRange} onChangeText={setAgeRange} placeholder="Ex: 4-8 anos" placeholderTextColor={C.muted} />
+              <TextInput style={styles.input} value={ageRange} onChangeText={handleAgeRangeChange} placeholder="Ex: 4-8 anos" placeholderTextColor={C.muted} maxLength={4} keyboardType="numeric" />
 
               <Text style={styles.label}>Desconto (%)</Text>
               <TextInput
                 style={styles.input}
                 value={discountPercent}
-                onChangeText={setDiscountPercent}
+                onChangeText={(value) => setDiscountPercent(value.replace(/\D/g, '').slice(0, 3))}
                 placeholder="0"
                 placeholderTextColor={C.muted}
                 keyboardType="number-pad"
+                maxLength={3}
               />
 
               <View style={styles.switchRow}>

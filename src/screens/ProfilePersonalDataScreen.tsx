@@ -16,6 +16,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ProfileStackParamList } from '../types/navigation';
 import { useAuth } from '../hooks/useAuth';
+import { formatPhoneBR } from '../lib/masks';
 
 type Props = NativeStackScreenProps<ProfileStackParamList, 'ProfilePersonalData'>;
 
@@ -42,6 +43,8 @@ export const ProfilePersonalDataScreen = ({ navigation }: Props) => {
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
   const [loadingExtra, setLoadingExtra] = useState(true);
+
+  const handlePhoneChange = (value: string) => setPhone(formatPhoneBR(value));
 
   useEffect(() => {
     if (!user) {
@@ -140,10 +143,11 @@ export const ProfilePersonalDataScreen = ({ navigation }: Props) => {
           <TextInput
             style={styles.input}
             value={phone}
-            onChangeText={setPhone}
+            onChangeText={handlePhoneChange}
             placeholder="(00) 00000-0000"
             placeholderTextColor="#888"
             keyboardType="phone-pad"
+            maxLength={15}
           />
         </View>
 

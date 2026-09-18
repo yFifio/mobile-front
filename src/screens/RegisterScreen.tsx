@@ -14,6 +14,7 @@ import {
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AuthStackParamList } from '../types/navigation';
 import { useAuth } from '../hooks/useAuth';
+import { digitsOnly, formatCPF } from '../lib/masks';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Register'>;
 
@@ -31,7 +32,7 @@ export const RegisterScreen = ({ navigation }: Props) => {
     }
     const { error } = await signUp({
       nome: nome.trim(),
-      cpf: cpf.trim(),
+      cpf: digitsOnly(cpf),
       email: email.trim(),
       senha,
     });
@@ -69,7 +70,8 @@ export const RegisterScreen = ({ navigation }: Props) => {
           placeholderTextColor="#888"
           keyboardType="numeric"
           value={cpf}
-          onChangeText={setCpf}
+          onChangeText={(value) => setCpf(formatCPF(value))}
+          maxLength={14}
         />
 
         <TextInput

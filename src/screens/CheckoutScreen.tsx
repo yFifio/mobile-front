@@ -16,6 +16,7 @@ import { CartStackParamList } from '../types/navigation';
 import { useCart } from '../hooks/useCart';
 import { useAuth } from '../hooks/useAuth';
 import { apiRequest } from '../lib/api';
+import { digitsOnly, formatCEP, formatCPF, formatPhoneBR } from '../lib/masks';
 
 type Props = NativeStackScreenProps<CartStackParamList, 'Checkout'>;
 
@@ -55,6 +56,10 @@ export const CheckoutScreen = ({ navigation }: Props) => {
   const [state, setStateValue] = useState('');
   const [zip, setZip] = useState('');
   const [phone, setPhone] = useState('');
+
+  const handleCpfChange = (value: string) => setCpf(formatCPF(value));
+  const handleZipChange = (value: string) => setZip(formatCEP(value));
+  const handlePhoneChange = (value: string) => setPhone(formatPhoneBR(value));
 
   const hasPhysical = useMemo(
     () => items.some((item) => item.product.category === 'physical'),
@@ -144,7 +149,7 @@ export const CheckoutScreen = ({ navigation }: Props) => {
         }),
         customerEmail: email.trim(),
         customerName: name.trim(),
-        customerCpf: cpf.trim(),
+        customerCpf: digitsOnly(cpf),
         customerId: user!.id,
         totalPrice: total,
         paymentMethod: 'illustrative',
@@ -156,8 +161,8 @@ export const CheckoutScreen = ({ navigation }: Props) => {
           address: address.trim(),
           city: city.trim(),
           state: state.trim(),
-          zip: zip.trim(),
-          phone: phone.trim(),
+          zip: digitsOnly(zip),
+          phone: digitsOnly(phone),
         };
       }
 
@@ -200,7 +205,7 @@ export const CheckoutScreen = ({ navigation }: Props) => {
               value={email}
               onChangeText={setEmail}
             />
-            <TextInput style={styles.input} placeholder="CPF" placeholderTextColor={C.muted} value={cpf} onChangeText={setCpf} />
+            <TextInput style={styles.input} placeholder="CPF" placeholderTextColor={C.muted} value={cpf} onChangeText={handleCpfChange} keyboardType="numeric" maxLength={14} />
           </View>
 
           {hasPhysical && (
@@ -209,8 +214,8 @@ export const CheckoutScreen = ({ navigation }: Props) => {
               <TextInput style={styles.input} placeholder="Endereço" placeholderTextColor={C.muted} value={address} onChangeText={setAddress} />
               <TextInput style={styles.input} placeholder="Cidade" placeholderTextColor={C.muted} value={city} onChangeText={setCity} />
               <TextInput style={styles.input} placeholder="Estado" placeholderTextColor={C.muted} value={state} onChangeText={setStateValue} />
-              <TextInput style={styles.input} placeholder="CEP" placeholderTextColor={C.muted} value={zip} onChangeText={setZip} />
-              <TextInput style={styles.input} placeholder="Telefone" placeholderTextColor={C.muted} value={phone} onChangeText={setPhone} />
+              <TextInput style={styles.input} placeholder="CEP" placeholderTextColor={C.muted} value={zip} onChangeText={handleZipChange} keyboardType="numeric" maxLength={9} />
+              <TextInput style={styles.input} placeholder="Telefone" placeholderTextColor={C.muted} value={phone} onChangeText={handlePhoneChange} keyboardType="phone-pad" maxLength={15} />
             </View>
           )}
 
