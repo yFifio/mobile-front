@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AdminStackParamList } from '../types/navigation';
@@ -36,42 +36,69 @@ const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' 
 
 export const AdminDashboardScreen = ({ navigation }: Props) => {
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [orders, setOrders] = useState<OrderApi[]>([]);
   const [products, setProducts] = useState<ProductApi[]>([]);
 
+  const loadData = useCallback(async () => {
+    try {
+      const [ordersRes, productsRes] = await Promise.all([
+        apiRequest<OrdersResponse>('/orders'),
+        apiRequest<ProductsResponse>('/products'),
+      ]);
+
+      const orderList = Array.isArray(ordersRes)
+        ? ordersRes
+        : (ordersRes.data || ordersRes.rows || []);
+
+      const productList = Array.isArray(productsRes)
+        ? productsRes
+        : (productsRes.data || []);
+
+      setOrders(orderList);
+      setProducts(productList);
+    } catch (error) {
+      console.error('Erro ao carregar dashboard:', error);
+    }
+  }, []);
+
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await loadData();
+    setRefreshing(false);
+  }, [loadData]);
+
+  // Carrega dados iniciais
   useEffect(() => {
     let mounted = true;
 
     const load = async () => {
-      try {
-        const [ordersRes, productsRes] = await Promise.all([
-          apiRequest<OrdersResponse>('/orders'),
-          apiRequest<ProductsResponse>('/products'),
-        ]);
-
-        if (!mounted) return;
-
-        const orderList = Array.isArray(ordersRes)
-          ? ordersRes
-          : (ordersRes.data || ordersRes.rows || []);
-
-        const productList = Array.isArray(productsRes)
-          ? productsRes
-          : (productsRes.data || []);
-
-        setOrders(orderList);
-        setProducts(productList);
-      } finally {
-        if (mounted) setLoading(false);
-      }
+      await loadData();
+      if (mounted) setLoading(false);
     };
 
     load();
-
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [loadData]);
+
+  // Polling automático a cada 10 segundos
+  useEffect(() => {
+    const interval = setInterval(() => {
+      loadData();
+    }, 10000);
+
+    // Também atualiza quando a tela volta ao foco
+    const unsubscribe = navigation.addListener('focus', () => {
+      loadData();
+    });
+
+    return () => {
+      clearInterval(interval);
+      unsubscribe();
+    };
+  }, [loadData, navigation]);
 
   const metrics = useMemo(() => {
     const totalSales = orders
@@ -86,7 +113,16 @@ export const AdminDashboardScreen = ({ navigation }: Props) => {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView 
+        contentContainerStyle={styles.container}
+        refreshControl={
+          <RefreshControl 
+            refreshing={refreshing} 
+            onRefresh={handleRefresh}
+            tintColor={C.primary}
+          />
+        }
+      >
         <View style={styles.centerBlock}>
           <Text style={styles.title}>Painel Administrativo</Text>
           <Text style={styles.subtitle}>Resumo rápido da operação</Text>

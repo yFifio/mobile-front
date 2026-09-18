@@ -14,6 +14,7 @@ import {
   View,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import * as FileSystem from 'expo-file-system/legacy';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AdminStackParamList } from '../types/navigation';
@@ -48,6 +49,18 @@ const toRelativeUploadPath = (value: string | null): string | null => {
   }
 
   return value;
+};
+
+const uriToBase64 = async (uri: string): Promise<string> => {
+  try {
+    const base64 = await FileSystem.readAsStringAsync(uri, {
+      encoding: FileSystem.EncodingType.Base64,
+    });
+    return base64;
+  } catch (error) {
+    console.error('Erro ao converter URI para base64:', error);
+    throw new Error(`Falha ao processar imagem: ${error instanceof Error ? error.message : 'Desconhecido'}`);
+  }
 };
 
 export const ProductFormScreen = ({ route, navigation }: Props) => {
@@ -127,21 +140,35 @@ export const ProductFormScreen = ({ route, navigation }: Props) => {
   }, [productId]);
 
   const pickImage = async () => {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) {
-      Alert.alert('Permissão necessária', 'Permita o acesso à galeria para enviar a imagem.');
-      return;
-    }
+    try {
+      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) {
+        Alert.alert('Permissão necessária', 'Permita o acesso à galeria para enviar a imagem.');
+        return;
+      }
 
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      quality: 0.8,
-      allowsEditing: true,
-    });
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        quality: 0.8,
+        allowsEditing: true,
+        base64: false, // Desabilita base64 para evitar problemas de performance
+        exif: false,
+      });
 
-    if (!result.canceled && result.assets[0]?.uri) {
-      setImageUri(result.assets[0].uri);
-      setImageUrl('');
+      if (!result.canceled && result.assets[0]?.uri) {
+        const imageUri = result.assets[0].uri;
+        
+        // Valida se a URI é válida antes de usar
+        if (imageUri && imageUri.length > 0) {
+          setImageUri(imageUri);
+          setImageUrl('');
+        } else {
+          Alert.alert('Erro', 'Não conseguiu ler a imagem. Tente novamente.');
+        }
+      }
+    } catch (error) {
+      console.error('Erro ao selecionar imagem:', error);
+      Alert.alert('Erro', 'Falha ao selecionar imagem. Verifique as permissões.');
     }
   };
 
@@ -152,23 +179,35 @@ export const ProductFormScreen = ({ route, navigation }: Props) => {
       return imageUri;
     }
 
-    const extension = imageUri.split('.').pop()?.toLowerCase() || 'jpg';
-    const mimeType = extension === 'png' ? 'image/png' : extension === 'webp' ? 'image/webp' : 'image/jpeg';
-    const filename = `product-${Date.now()}.${extension}`;
+    try {
+      const extension = imageUri.split('.').pop()?.toLowerCase() || 'jpg';
+      const mimeType = extension === 'png' ? 'image/png' : extension === 'webp' ? 'image/webp' : 'image/jpeg';
+      const filename = `product-${Date.now()}.${extension}`;
 
-    const formData = new FormData();
-    formData.append('image', {
-      uri: imageUri,
-      name: filename,
-      type: mimeType,
-    } as any);
+      // Converte para base64
+      const base64String = await uriToBase64(imageUri);
+      
+      // Valida tamanho (base64 é ~1.33x maior que binário)
+      const estimatedSize = (base64String.length * 3) / 4;
+      if (estimatedSize > 10 * 1024 * 1024) {
+        throw new Error('Imagem muito grande. Máximo 10MB.');
+      }
 
-    const uploadRes = await apiRequest<{ image_url: string }>('/uploads/products', {
-      method: 'POST',
-      body: formData,
-    });
+      // Envia como JSON com base64 (compatível com React Native)
+      const uploadRes = await apiRequest<{ image_url: string }>('/uploads/products/base64', {
+        method: 'POST',
+        body: JSON.stringify({
+          filename,
+          base64: base64String,
+          mimeType,
+        }),
+      });
 
-    return toRelativeUploadPath(uploadRes.image_url);
+      return toRelativeUploadPath(uploadRes.image_url);
+    } catch (error) {
+      const errorMsg = error instanceof Error ? error.message : 'Falha ao fazer upload da imagem';
+      throw new Error(errorMsg);
+    }
   };
 
   const submit = async () => {

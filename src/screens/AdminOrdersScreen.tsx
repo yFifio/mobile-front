@@ -4,6 +4,7 @@ import {
   Alert,
   FlatList,
   Pressable,
+  RefreshControl,
   StyleSheet,
   Text,
   View,
@@ -73,27 +74,53 @@ const STATUS_COLOR: Record<Status, string> = {
   cancelled: C.danger,
 };
 
-export const AdminOrdersScreen = (_props: Props) => {
+export const AdminOrdersScreen = ({ navigation }: Props) => {
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [orders, setOrders] = useState<Order[]>([]);
   const [activeFilter, setActiveFilter] = useState<'all' | Status>('all');
 
   const fetchOrders = useCallback(async () => {
-    setLoading(true);
     try {
       const res = await apiRequest<OrdersResponse>('/orders');
       const list = Array.isArray(res) ? res : (res.data || res.rows || []);
       setOrders(list);
     } catch (error) {
+      console.error('Erro ao carregar pedidos:', error);
       Alert.alert('Erro', error instanceof Error ? error.message : 'Falha ao carregar pedidos.');
-    } finally {
-      setLoading(false);
     }
   }, []);
 
-  useEffect(() => {
-    fetchOrders();
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await fetchOrders();
+    setRefreshing(false);
   }, [fetchOrders]);
+
+  // Carrega dados iniciais
+  useEffect(() => {
+    const load = async () => {
+      await fetchOrders();
+      setLoading(false);
+    };
+    load();
+  }, [fetchOrders]);
+
+  // Polling automático a cada 10 segundos + atualização ao focar
+  useEffect(() => {
+    const interval = setInterval(() => {
+      fetchOrders();
+    }, 10000);
+
+    const unsubscribe = navigation.addListener('focus', () => {
+      fetchOrders();
+    });
+
+    return () => {
+      clearInterval(interval);
+      unsubscribe();
+    };
+  }, [fetchOrders, navigation]);
 
   const filtered = useMemo(() => {
     if (activeFilter === 'all') return orders;
@@ -144,6 +171,13 @@ export const AdminOrdersScreen = (_props: Props) => {
             data={filtered}
             keyExtractor={(item) => String(item.id)}
             contentContainerStyle={styles.list}
+            refreshControl={
+              <RefreshControl 
+                refreshing={refreshing} 
+                onRefresh={handleRefresh}
+                tintColor={C.primary}
+              />
+            }
             ListEmptyComponent={<Text style={styles.empty}>Nenhum pedido neste filtro.</Text>}
             renderItem={({ item }) => (
               <View style={styles.card}>

@@ -1,6 +1,22 @@
 import Constants from 'expo-constants';
 
-const normalizeBase = (value: string) => (value.endsWith('/') ? value.slice(0, -1) : value);
+const normalizeBase = (value: string) => {
+  const trimmed = value.trim().replace(/\/+$/, '');
+
+  try {
+    const url = new URL(trimmed);
+
+    if (!url.pathname || url.pathname === '/') {
+      url.pathname = '/api';
+    } else if (!url.pathname.startsWith('/api')) {
+      url.pathname = `/api${url.pathname.startsWith('/') ? url.pathname : `/${url.pathname}`}`;
+    }
+
+    return url.toString().replace(/\/+$/, '');
+  } catch {
+    return trimmed.endsWith('/api') ? trimmed : `${trimmed}/api`;
+  }
+};
 
 const isLoopbackUrl = (value: string) => /https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?/i.test(value);
 
@@ -25,14 +41,19 @@ const getRuntimeHostFromExpo = () => {
 
 const configuredApiUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
 const runtimeHost = getRuntimeHostFromExpo();
-const localNetworkApiUrl = runtimeHost ? `http://${runtimeHost}:3001/api` : null;
+const localNetworkApiUrls = runtimeHost
+  ? [`http://${runtimeHost}:3002/api`, `http://${runtimeHost}:3001/api`]
+  : [];
 
 const preferredApiUrls = [
-  localNetworkApiUrl,
+  ...localNetworkApiUrls,
   configuredApiUrl && !isLoopbackUrl(configuredApiUrl) ? configuredApiUrl : null,
   configuredApiUrl,
+  'http://10.0.2.2:3002/api',
   'http://10.0.2.2:3001/api',
+  'http://127.0.0.1:3002/api',
   'http://127.0.0.1:3001/api',
+  'http://localhost:3002/api',
   'http://localhost:3001/api',
 ];
 
